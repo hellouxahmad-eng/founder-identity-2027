@@ -24,7 +24,7 @@ def answers_for(page):
         if len(found) == 8: break
     return found
 def seed(page, a, stage='result'):
-    page.evaluate('([a,s]) => localStorage.setItem("founder-identity-2027", JSON.stringify({stage:s,q:Math.min(a.length,5),a:a,link:""}))', [a, stage]); page.reload(); page.wait_for_timeout(900)
+    page.evaluate('([a,s]) => localStorage.setItem("founder-identity-2027", JSON.stringify({stage:s,q:Math.min(a.length,5),a:a,link:"",followed:true}))', [a, stage]); page.reload(); page.wait_for_timeout(900)
 
 def export(b):
     pg = b.new_page(viewport={'width': 1440, 'height': 900}); pg.goto(BASE); pg.wait_for_timeout(1200)
@@ -70,6 +70,9 @@ def test(b):
     pg.keyboard.press('c'); pg.wait_for_timeout(1300); ok('sixth answer leads to the pre reveal, not the result', pg.locator('.gate').count() == 1 and pg.locator('.result').count() == 0)
     href = pg.get_attribute('.gate .who a.btn', 'href'); ok('follow uses the X follow intent in a new tab', href == 'https://x.com/intent/follow?screen_name=ahmad_Uxflow' and pg.get_attribute('.gate .who a.btn', 'target') == '_blank', href)
     ok('announcement step hidden while X_LAUNCH_POST_URL is empty', pg.locator('[data-copy]').count() == 0)
+    ok('result is locked until Follow on X is used', pg.is_disabled('[data-reveal]') and 'Follow first' in pg.inner_text('[data-reveal]'))
+    with ctx.expect_page() as pop: pg.click('.gate .who a.btn')
+    pop.value.close(); pg.wait_for_timeout(200); ok('using Follow unlocks the reveal and is remembered', pg.is_enabled('[data-reveal]') and pg.evaluate('window.__fi.state().followed') is True)
     pg.click('[data-reveal]'); pg.wait_for_timeout(3600); expect = pg.evaluate('window.__fi.score(window.__fi.state().a).id')
     ok('reveal lands on the scored identity', pg.locator('.result').count() == 1 and expect in pg.inner_text('.rname').lower(), pg.inner_text('.rname'))
     ok('explanation quotes the answers', pg.inner_text('.rwhy').startswith('You '), pg.inner_text('.rwhy')[:90])
@@ -96,7 +99,7 @@ def test(b):
             if sw > iw or small or tiny: bad.append((st, sw, iw, small, tiny))
         ok('%dx%d: no sideways overflow, no tiny text%s, no script errors' % (w, h, ', touch targets at least 40px' if mob else ''), not bad and not errs, bad or errs or ''); ctx.close()
     ctx = b.new_context(viewport={'width': 1440, 'height': 900}, reduced_motion='reduce'); pg = ctx.new_page(); pg.goto(BASE); pg.wait_for_timeout(800); seed(pg, combos['explorer'], 'gate'); pg.click('[data-reveal]'); pg.wait_for_timeout(400)
-    ok('reduced motion: reveal goes straight to the result', pg.locator('.result').count() == 1 and 'Explorer' in pg.inner_text('.rname')); ctx.close()
+    ok('reduced motion: reveal goes straight to the result', pg.locator('.result').count() == 1 and 'explorer' in pg.inner_text('.rname').lower()); ctx.close()
     html = open(os.path.join(DIST, 'index.html')).read()
     ok('social metadata present', all(s in html for s in ['og:image', 'twitter:card" content="summary_large_image', 'Founder Identity 2027 — What Kind of Founder Are You?', 'apple-touch-icon']) and os.path.exists(os.path.join(DIST, 'robots.txt')) and os.path.exists(os.path.join(DIST, 'og.png')))
     js = sum(os.path.getsize(os.path.join(DIST, 'assets', f)) for f in os.listdir(os.path.join(DIST, 'assets')))

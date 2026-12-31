@@ -4,6 +4,7 @@ import gsap from 'gsap';
 import { CONFIG } from './config';
 import { IDENTITIES, ORDER, QUESTIONS, score, explain, totals, type Id } from './data';
 import { drawMark, markSVG } from './art';
+import { OTTI, SPRITE } from './offbeat';
 import { drawCard, cardBlob, cardCanvas, cardFile, drawOG, exportCanvas, fontsReady, profile, type Format } from './cards';
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s)!;
@@ -15,10 +16,10 @@ const lite = calm || (coarse && (navigator.hardwareConcurrency || 4) <= 4);
 
 /* ---------- state, kept in the browser only ---------- */
 type Stage = 'intro' | 'quiz' | 'gate' | 'result';
-interface State { stage: Stage; q: number; a: number[]; link: string; }
+interface State { stage: Stage; q: number; a: number[]; link: string; followed: boolean; }
 const KEY = 'founder-identity-2027';
-const fresh = (): State => ({ stage: 'intro', q: 0, a: [], link: '' });
-function load(): State { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && Array.isArray(s.a) && s.a.every((n: unknown) => Number.isInteger(n) && (n as number) >= 0 && (n as number) < 4) && s.a.length <= QUESTIONS.length) { const st = { ...fresh(), ...s } as State; if ((st.stage === 'gate' || st.stage === 'result') && st.a.length < QUESTIONS.length) st.stage = 'quiz'; st.q = Math.min(st.q, st.a.length, QUESTIONS.length - 1); return st; } } catch { /* private mode or bad data: start clean */ } return fresh(); }
+const fresh = (): State => ({ stage: 'intro', q: 0, a: [], link: '', followed: false });
+function load(): State { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && Array.isArray(s.a) && s.a.every((n: unknown) => Number.isInteger(n) && (n as number) >= 0 && (n as number) < 4) && s.a.length <= QUESTIONS.length) { const st = { ...fresh(), ...s } as State; if ((st.stage === 'gate' || st.stage === 'result') && st.a.length < QUESTIONS.length) st.stage = 'quiz'; if (st.stage === 'result' && !st.followed) st.stage = 'gate'; st.q = Math.min(st.q, st.a.length, QUESTIONS.length - 1); return st; } } catch { /* private mode or bad data: start clean */ } return fresh(); }
 let S = load();
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch { /* storage unavailable: the quiz still works for this visit */ } };
 
@@ -49,14 +50,18 @@ $('#app').innerHTML = `
 <p>Your answers stay in this browser. There is no account, no email and no tracking of what you pick.</p>
 <p>Made by ${CONFIG.CREATOR_NAME}, an independent designer and developer.</p>
 <a class="txt" href="${CONFIG.CREATOR_X_URL}" ${ext}>@${HANDLE}</a><a class="txt" href="${CONFIG.CALENDLY_URL}" ${ext}>Work with me</a><button class="txt" data-close>Close</button></dialog>
-<div id="veil" aria-hidden="true"></div><div id="say" class="sr" role="status" aria-live="polite"></div>`;
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">${SPRITE}</svg><div id="veil" aria-hidden="true"></div><div id="say" class="sr" role="status" aria-live="polite"></div>`;
 const stage = $('#stage'), about = $<HTMLDialogElement>('#about');
 let stop: (() => void) | null = null;   // cleans up whatever the current screen is animating
 
 interface Pal { bg: string; fg: string; accent: string; }
-const DARK: Pal = { bg: '#0b0b0d', fg: '#efeadf', accent: '#2540ff' };
+/* Offbeat palette: coral, cream, lime, violet, ink. */
+const CREAM: Pal = { bg: '#F9F0DA', fg: '#18263E', accent: '#FF6947' };
+const DARK: Pal = { bg: '#18263E', fg: '#F9F0DA', accent: '#D9EC65' };
 /** Each question gets its own room. */
-const QPAL: Pal[] = [{ bg: '#efeadf', fg: '#0c0c0e', accent: '#2540ff' }, { bg: '#2540ff', fg: '#f4f0e6', accent: '#c8ff2e' }, { bg: '#c8ff2e', fg: '#0c0c0e', accent: '#2540ff' }, { bg: '#0c0c0e', fg: '#efeadf', accent: '#c8ff2e' }, { bg: '#f2d9cf', fg: '#1c1a3a', accent: '#c2362b' }, { bg: '#ffcf1a', fg: '#0b0b0d', accent: '#2540ff' }];
+const QPAL: Pal[] = [CREAM, { bg: '#D9EC65', fg: '#18263E', accent: '#FF6947' }, { bg: '#FF6947', fg: '#18263E', accent: '#D9EC65' }, { bg: '#7967E8', fg: '#FFFBEF', accent: '#D9EC65' }, { bg: '#FFFBEF', fg: '#18263E', accent: '#7967E8' }, DARK];
+const otti = (cls: string) => `<svg class="otti ${cls}" viewBox="-30 -40 300 330" aria-hidden="true"><g>${OTTI}</g></svg>`;
+const sticker = (id: string, cls: string) => `<svg class="stick ${cls}" aria-hidden="true"><use href="#${id}"/></svg>`;
 function theme(p?: Pal) { const b = document.body.style; if (p) { b.setProperty('--bg', p.bg); b.setProperty('--fg', p.fg); b.setProperty('--ac', p.accent); } else ['--bg', '--fg', '--ac'].forEach(v => b.removeProperty(v)); document.querySelector('meta[name=theme-color]')?.setAttribute('content', p ? p.bg : '#efeadf'); }
 /** A flat sheet of the next room's colour sweeps across, the content changes underneath, and the new screen steps in. */
 function wipe(color: string, swap: () => void) {
@@ -70,27 +75,23 @@ function show(html: string, pal: Pal | undefined, after: (root: HTMLElement) => 
 }
 const go = (st: Stage, animate = true) => { S.stage = st; save(); ({ intro, quiz, gate, result } as Record<Stage, (a?: boolean) => void>)[st](animate); };
 
-/* ---------- 1. opening: eight cards on a slow carousel you can push around ---------- */
+/* ---------- 1. opening: a shouted question, a hand of eight cards, and Otti peeking over them ---------- */
 function intro(animate = true) {
   const resume = S.a.length > 0;
   show(`<section class="screen intro">
-  <div class="ringwrap" aria-hidden="true"><div class="ring">${ORDER.map(() => `<div class="rc"><canvas></canvas><div class="bk">${markSVG('#efeadf', 54)}<span>${CONFIG.PROJECT_EDITION}</span></div></div>`).join('')}</div></div>
-  <div class="lead"><h1 data-in>What kind of founder <em>are you?</em></h1>
-  <p class="sub" data-in>Six questions. Eight founder identities. A new perspective on how you build.</p>
-  <div class="cta" data-in><button class="btn primary big" data-start>${resume ? 'Continue where you left off' : 'Discover your identity'}</button>${resume ? '<button class="txt" data-over>Start over</button>' : ''}<span class="fine">Free. 60 seconds. No signup.</span></div></div>
-  ${footer()}</section>`, DARK, root => {
-    const ring = $('.ring', root), cards = $$('.rc', root); let ang = -18, vel = .16, want = .16, R = 300, raf = 0, drag: { x: number; a: number } | null = null, alive = true;
-    const size = () => { const small = innerWidth < 860, cw = Math.round(small ? Math.min(innerWidth * .4, innerHeight * .3) : Math.min(innerWidth * .2, innerHeight * .38, 340)); ring.style.setProperty('--cw', cw + 'px'); R = cw * (small ? 1.36 : 1.72); return cw; };
-    const paint = () => { const cw = size(), d = Math.min(2, devicePixelRatio || 1); cards.forEach((c, i) => { const cv = $<HTMLCanvasElement>('canvas', c); cv.width = cw * d; cv.height = cw * 1.25 * d; drawCard(cv.getContext('2d')!, ORDER[i], cv.width, cv.height); }); place(); };
-    const place = () => cards.forEach((c, i) => { const a = ang + i * 45, z = Math.cos(a * Math.PI / 180); c.style.transform = `rotateY(${a}deg) translateZ(${R}px)`; const near = Math.max(0, z); (c.firstElementChild as HTMLElement).style.filter = `brightness(${(.45 + .55 * near).toFixed(3)})${lite ? '' : ` blur(${((1 - near) * 2.4).toFixed(2)}px)`}`; });
-    const tick = () => { if (!alive) return; vel += (want - vel) * .04; if (!drag) ang += vel; place(); raf = requestAnimationFrame(tick); };
-    const move = (e: PointerEvent) => { if (drag) { ang = drag.a + (e.clientX - drag.x) * .32; place(); } else if (e.pointerType === 'mouse') { want = .1 + (e.clientX / innerWidth - .5) * 1.3; ring.style.setProperty('--rx', (-12 + (e.clientY / innerHeight - .5) * -10).toFixed(2) + 'deg'); } };
-    const down = (e: PointerEvent) => { if ((e.target as HTMLElement).closest('.rc')) drag = { x: e.clientX, a: ang }; }, up = () => { drag = null; };
-    addEventListener('pointermove', move); addEventListener('pointerdown', down); addEventListener('pointerup', up); addEventListener('pointercancel', up); addEventListener('resize', paint);
-    fontsReady().then(() => { if (alive) { paint(); if (!calm) { gsap.from(cards, { opacity: 0, duration: .9, stagger: .05, ease: 'power2.out' }); gsap.from({ v: 0 }, { v: 1, duration: 1.6, ease: 'power3.out', onUpdate() { ang = -18 - 150 * (1 - this.progress()); } }); raf = requestAnimationFrame(tick); } } });
-    stop = () => { alive = false; cancelAnimationFrame(raf); removeEventListener('pointermove', move); removeEventListener('pointerdown', down); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); removeEventListener('resize', paint); };
+  <h1 data-in>What kind of <em>founder</em> are you?</h1>
+  <div class="hero2"><div class="lead"><p class="sub" data-in>Six questions. Eight founder identities. A new perspective on how you build.</p>
+  <div class="cta" data-in><button class="btn primary big" data-start>${resume ? 'Continue where you left off' : 'Discover your identity'}</button>${resume ? '<button class="txt" data-over>Start over</button>' : ''}<span class="fine">Free. 60 seconds. No signup.</span></div>
+  <p class="hand" data-in>psst, one of these is you</p></div>
+  <div class="fan" aria-hidden="true">${otti('f-otti')}${ORDER.map((_, i) => `<div class="rc" style="--i:${i}"><canvas></canvas></div>`).join('')}${sticker('i-bulb', 's1')}${sticker('i-plane', 's2')}</div></div>
+  ${footer()}</section>`, CREAM, root => {
+    const cards = $$('.rc', root); let alive = true;
+    const paint = () => { const cw = Math.round(cards[0].offsetWidth), d = Math.min(2, devicePixelRatio || 1); cards.forEach((c, i) => { const cv = $<HTMLCanvasElement>('canvas', c); cv.width = cw * d; cv.height = cw * 1.25 * d; drawCard(cv.getContext('2d')!, ORDER[i], cv.width, cv.height); }); };
+    addEventListener('resize', paint);
+    fontsReady().then(() => { if (!alive) return; paint(); if (!calm) { gsap.from(cards, { yPercent: 130, opacity: 0, duration: .8, stagger: .055, ease: 'back.out(1.6)', clearProps: 'transform,opacity' }); gsap.from($('.f-otti', root), { yPercent: 60, duration: .9, delay: .5, ease: 'back.out(2)', clearProps: 'transform' }); } });
+    stop = () => { alive = false; removeEventListener('resize', paint); };
     $('[data-start]', root).onclick = () => go(S.a.length >= QUESTIONS.length ? (S.stage === 'result' ? 'result' : 'gate') : 'quiz');
-    const over = root.querySelector<HTMLElement>('[data-over]'); if (over) over.onclick = () => { S = fresh(); go('quiz'); };
+    const over = root.querySelector<HTMLElement>('[data-over]'); if (over) over.onclick = () => { S = { ...fresh(), followed: S.followed }; go('quiz'); };
   }, animate);
 }
 
@@ -100,7 +101,7 @@ function quiz(animate = true) {
   const i = S.q, Q = QUESTIONS[i]; locked = false;
   show(`<section class="screen quiz"><div class="qtop"><button class="txt" data-back>${i ? 'Back' : 'Exit'}</button><div class="prog" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="${QUESTIONS.length}" aria-valuenow="${i}"><i style="width:${i / QUESTIONS.length * 100}%"></i></div><span class="mono">${i + 1} of ${QUESTIONS.length}</span></div>
   <div class="qmain"><div class="qleft"><div class="qnum" aria-hidden="true">0${i + 1}</div><div class="finger" data-in aria-hidden="true"><canvas width="256" height="256"></canvas><span class="mono">Your identity,<br>taking shape</span></div><h1 class="qtext" data-in id="qh" tabindex="-1">${Q.q}</h1></div>
-  <div class="opts" role="group" aria-labelledby="qh">${Q.options.map((o, k) => `<button class="opt${S.a[i] === k ? ' on' : ''}" data-in data-k="${k}" aria-pressed="${S.a[i] === k}"><kbd aria-hidden="true">${'ABCD'[k]}</kbd><span>${o.text}</span></button>`).join('')}</div></div></section>`, QPAL[i], root => {
+  <div class="opts" role="group" aria-labelledby="qh">${Q.options.map((o, k) => `<button class="opt${S.a[i] === k ? ' on' : ''}" data-in data-k="${k}" aria-pressed="${S.a[i] === k}"><kbd aria-hidden="true">${'ABCD'[k]}</kbd><span>${o.text}</span></button>`).join('')}</div></div>${otti('q-otti')}</section>`, QPAL[i], root => {
     const fc = $<HTMLCanvasElement>('.finger canvas', root).getContext('2d')!, cur = profile('visionary', totals(S.a.slice(0, i)));
     const mark = (v: number[]) => { fc.clearRect(0, 0, 256, 256); drawMark(fc, 128, 128, 112, getComputedStyle(document.body).getPropertyValue('--fg').trim() || '#0c0c0e', i || S.a.length ? v : v.map(() => .45)); }; mark(cur);
     requestAnimationFrame(() => $('.prog i', root).style.width = (i + (S.a[i] !== undefined ? 1 : 0)) / QUESTIONS.length * 100 + '%');
@@ -114,6 +115,7 @@ function choose(k: number, root: HTMLElement, cur: number[], mark: (v: number[])
   $$('.opt', root).forEach(b => { const on = +b.dataset.k! === k; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); $('.opts', root).classList.add('done');
   $('.prog i', root).style.width = (i + 1) / QUESTIONS.length * 100 + '%';
   const to = profile('visionary', totals(S.a.slice(0, i + 1))), o = { p: 0 }; if (!calm) gsap.to(o, { p: 1, duration: .4, ease: 'power2.out', onUpdate: () => mark(cur.map((v, n) => v + (to[n] - v) * o.p)) });
+  if (!calm) gsap.fromTo('.q-otti', { y: 0 }, { y: -34, duration: .17, yoyo: true, repeat: 1, ease: 'power2.out' });
   setTimeout(() => { const last = i + 1 >= QUESTIONS.length; if (!last) S.q = i + 1; wipe(last ? DARK.bg : QPAL[i + 1].bg, () => go(last ? 'gate' : 'quiz', false)); }, calm ? 0 : 380);
 }
 function back() { if (locked) return; if (S.q > 0) { S.q--; go('quiz'); } else go('intro'); }
@@ -128,16 +130,15 @@ addEventListener('keydown', e => {
 /* ---------- 3. the pause before the reveal: support is offered, never required, never "verified" ---------- */
 function gate(animate = true) {
   const { id, totals: tot } = score(S.a);
-  show(`<section class="screen gate"><div class="hold" data-in aria-hidden="true"><canvas></canvas><div class="band">Sealed <em>until you say so</em></div><span>One of eight. Drawn from your six answers.</span></div>
-  <div><h1 data-in class="gh">Your founder identity is ready.</h1><p class="gl" data-in>Before the big reveal, support the independent creator behind this experience.</p>
+  show(`<section class="screen gate"><div class="holdwrap" data-in aria-hidden="true">${otti('g-otti')}<div class="hold"><canvas></canvas><div class="band">Sealed <em>until you follow</em></div><span>One of eight. Drawn from your six answers.</span></div></div>
+  <div><h1 data-in class="gh">Your founder identity is ready.</h1><p class="gl" data-in>One step before the big reveal: follow the independent creator behind this experience.</p>
   <ol class="steps"><li data-in><span class="sn">Step 01</span><h3>Follow the creator</h3><div class="who">${avatar()}<div class="id"><b>${CONFIG.CREATOR_NAME}</b><span>@${HANDLE}</span></div><a class="btn primary" href="${FOLLOW}" ${ext}>Follow on X</a></div></li>
   ${LAUNCH ? `<li data-in><span class="sn">Step 02</span><h3>Join the conversation</h3><div class="post"><div class="who">${avatar()}<div class="id"><b>${CONFIG.CREATOR_NAME}</b><span>@${HANDLE}</span></div></div><p>The original Founder Identity 2027 announcement. Everyone compares results in the replies.</p><span class="u">${LAUNCH.replace(/^https?:\/\//, '')}</span></div>
   <div class="rowb"><a class="btn" href="${LAUNCH}" ${ext}>View original post</a><button class="btn" data-copy>Copy post link</button></div>
   <div class="paste"><input type="url" inputmode="url" autocomplete="off" spellcheck="false" aria-label="Announcement post link" placeholder="Paste the post link here" value="${S.link.replace(/"/g, '&quot;')}"><button class="btn" data-paste>Paste</button></div>
   <p class="fb" role="status" aria-live="polite">Keeps the post one tap away on your result page.</p></li>` : ''}</ol>
-  <button class="btn primary big" data-in data-reveal>Reveal my founder identity</button>
-  <p class="fine" data-in style="margin-top:14px">${LAUNCH ? 'Both steps are' : 'This step is'} optional. Nothing here is checked or verified, and your result is waiting either way.</p></div></section>`, DARK, root => {
-    root.querySelector('.gh')!.setAttribute('style', 'font:400 clamp(40px,4.8vw,72px)/.98 var(--serif);letter-spacing:-.025em');
+  <button class="btn primary big" data-in data-reveal ${S.followed ? '' : 'disabled'}>${S.followed ? 'Reveal my founder identity' : 'Follow first to unlock'}</button>
+  <p class="fine lockn" data-in style="margin-top:14px">${S.followed ? 'Unlocked. Thanks for the follow.' : 'Tap Follow on X, come back to this tab, and your result unlocks.'}</p></div></section>`, DARK, root => {
     let alive = true, raf = 0, last = 0; stop = () => { alive = false; cancelAnimationFrame(raf); };
     fontsReady().then(() => {            // the real card, cut into strips that slide out of register, then blurred in CSS
       const src = cardCanvas(id, 'portrait', 480, tot), cv = $<HTMLCanvasElement>('.hold canvas', root); cv.width = 480; cv.height = 600; const g = cv.getContext('2d')!;
@@ -149,12 +150,15 @@ function gate(animate = true) {
     if (input) input.oninput = keep;
     const cp = root.querySelector<HTMLElement>('[data-copy]'); if (cp) cp.onclick = async () => { const ok = await copy(LAUNCH); fb!.textContent = ok ? 'Link copied.' : 'Copy was blocked. Select the link above and copy it by hand.'; };
     const ps = root.querySelector<HTMLElement>('[data-paste]'); if (ps) ps.onclick = async () => { try { const t = await navigator.clipboard.readText(); input!.value = t.trim(); keep(); } catch { input!.focus(); fb!.textContent = 'Your browser kept the clipboard private. Paste into the field yourself: long press, or Ctrl or Cmd with V.'; } };
-    $('[data-reveal]', root).onclick = reveal;
+    const rv = $<HTMLButtonElement>('[data-reveal]', root); rv.onclick = reveal;
+    // Follow is the key. X gives a website no way to confirm a follow, so the lock opens when the Follow button is used.
+    $('.who a.btn', root).addEventListener('click', () => { S.followed = true; save(); rv.disabled = false; rv.textContent = 'Reveal my founder identity'; $('.lockn', root).textContent = 'Unlocked. Thanks for the follow.'; });
   }, animate);
 }
 
 /* ---------- 4. the reveal: colour floods in, the name rises, the card turns to face you ---------- */
 function reveal() {
+  if (!S.followed) return;
   const { id } = score(S.a), I = IDENTITIES[id], veil = $('#veil');
   if (calm) return go('result', false);
   veil.style.background = I.bg; veil.style.color = I.fg; veil.innerHTML = `<div class="vname">${[...I.name].map(c => `<span>${c}</span>`).join('')}</div>`;
@@ -198,7 +202,7 @@ function result(animate = true) {
     const flash = (b: HTMLElement, ok: boolean, yes: string) => { const l = b.textContent!; b.textContent = ok ? yes : 'Copy was blocked'; say(b.textContent!); setTimeout(() => b.textContent = l, 2000); };
     $('[data-cap]', root).onclick = async e => flash(e.currentTarget as HTMLElement, await copy(caption(id)), 'Caption copied.');
     const cl = root.querySelector<HTMLElement>('[data-cl]'); if (cl) cl.onclick = async () => flash(cl, await copy(LAUNCH), 'Link copied.');
-    $('[data-retake]', root).onclick = () => { const link = S.link; S = { ...fresh(), link }; go('quiz'); };
+    $('[data-retake]', root).onclick = () => { S = { ...fresh(), link: S.link, followed: S.followed }; go('quiz'); };
   }, animate);
 }
 
@@ -208,6 +212,8 @@ document.addEventListener('click', e => {
   if (t.closest('[data-about]')) about.showModal(); else if (t.closest('[data-close]') || t === about) about.close();
   else if (t.closest('[data-home]')) { e.preventDefault(); if (S.stage !== 'intro') { S.stage = 'intro'; save(); intro(); } }
 });
+// Otti watches the pointer
+if (!coarse) addEventListener('pointermove', e => document.querySelectorAll<SVGGElement>('.o-look').forEach(l => { const r = l.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2), d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 300); l.style.transform = `translate(${(dx / d * 7 * k).toFixed(1)}px,${(dy / d * 6 * k).toFixed(1)}px)`; }), { passive: true });
 go(S.stage, false);
 
 /** Used by tools/qa.py to render exports and check the scoring in a real browser. */

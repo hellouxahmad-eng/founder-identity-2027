@@ -82,11 +82,11 @@ exports/        the delivered PNGs
 - **Type**: Instrument Serif for headlines and editorial lines, Host Grotesk for interface text (standing in for Neue Montreal), Archivo at 125% and 62% width for the wide and narrow display cuts (standing in for Monument Extended), Space Mono for small labels. All SIL Open Font License, bundled in `public/fonts` with their license texts.
 - **The mark**: eight spokes, one per identity. On each card the spoke lengths follow that person's scores.
 - **Serial**: the tab on the right edge of each card reads the number in the set and a serial spelled from the person's six answers, for example `FI27-ADACDB`. It is derived, not a rarity claim.
-- **Stage**: the opening and the pause before the reveal are dark, and each question has its own colour room with a wipe between them.
+- **Look**: the site wears the Offbeat brand: coral, cream, lime, violet and ink, Anybody for display type, DM Sans for text, Caveat for the handwritten notes, with Otti and the sticker icons carried over from that project (`src/offbeat.ts`). The eight cards keep their own art direction.
+- **Follow step**: the result stays locked until the visitor uses Follow on X. X gives a website no way to confirm a follow, so the lock opens on the tap, not on a verified follow. The site never says it checked.
 - **Artwork**: every picture is drawn in code with Canvas 2D. No image files, no stock, no reference art. The cards you download are drawn at full size, never screenshots.
 - **Cards**: each identity has its own composition, not one template recoloured. Square 2400 x 2400 and portrait 2400 x 3000, content inside a 6 to 7 percent margin.
 - **File size**: X refuses images over 5 MB. The print grain is drawn in whole pixel steps and the export drops the two lowest bits per colour channel, which keeps every card between 1 and 4 MB. At 100 percent zoom the grain is a visible 4 px tooth, at feed size it reads as fine grain.
-- **Social support step**: Follow and the announcement are offered before the reveal and are never required. The site does not claim to check anything, because it cannot.
 
 ## Exports (`exports/`)
 
