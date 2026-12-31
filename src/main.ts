@@ -64,10 +64,18 @@ const otti = (cls: string) => `<svg class="otti ${cls}" viewBox="-30 -40 300 330
 const sticker = (id: string, cls: string) => `<svg class="stick ${cls}" aria-hidden="true"><use href="#${id}"/></svg>`;
 function theme(p?: Pal) { const b = document.body.style; if (p) { b.setProperty('--bg', p.bg); b.setProperty('--fg', p.fg); b.setProperty('--ac', p.accent); } else ['--bg', '--fg', '--ac'].forEach(v => b.removeProperty(v)); document.querySelector('meta[name=theme-color]')?.setAttribute('content', p ? p.bg : '#efeadf'); }
 /** A flat sheet of the next room's colour sweeps across, the content changes underneath, and the new screen steps in. */
-function wipe(color: string, swap: () => void) {
-  if (calm) return swap(); const v = $('#veil'); v.innerHTML = ''; v.style.background = color;
-  gsap.timeline({ onComplete: () => { v.style.display = 'none'; } }).set(v, { display: 'block', clipPath: 'inset(0 0 0 100%)' }).to(v, { clipPath: 'inset(0 0 0 0%)', duration: .34, ease: 'power3.inOut' }).add(swap)
-    .set(v, { display: 'none' }).add(() => { gsap.from($$('[data-in]', stage), { x: 46, opacity: 0, duration: .55, stagger: .045, ease: 'power3.out', clearProps: 'opacity,transform' }); });
+const pt = { x: 0, y: 0, t: -1e9 };   // where the last press happened, so the next room can open from that spot
+addEventListener('pointerdown', e => { pt.x = e.clientX; pt.y = e.clientY; pt.t = performance.now(); }, { passive: true });
+function wipe(color: string, swap: () => void, x = innerWidth / 2, y = innerHeight / 2) {
+  if (calm) return swap(); const v = $('#veil'), R = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 24; v.innerHTML = ''; v.style.background = color;
+  gsap.timeline().set(v, { display: 'block', clipPath: `circle(0px at ${x}px ${y}px)` }).to(v, { clipPath: `circle(${R}px at ${x}px ${y}px)`, duration: .5, ease: 'power3.inOut' }).add(swap).set(v, { display: 'none', clipPath: 'none' }).add(() => {
+    const q = stage.querySelector<HTMLElement>('.quiz');
+    if (!q) { gsap.from($$('[data-in]', stage), { y: 40, opacity: 0, duration: .6, stagger: .06, ease: 'power3.out', clearProps: 'opacity,transform' }); return; }
+    gsap.from($('.qnum', q), { scale: 0, rotate: -60, duration: .55, ease: 'back.out(2.4)', clearProps: 'transform' });
+    gsap.from([$('.finger', q), $('.qtext', q)], { y: 36, opacity: 0, duration: .5, stagger: .08, ease: 'power3.out', clearProps: 'transform,opacity' });
+    gsap.from($$('.opt', q), { x: 110, opacity: 0, duration: .55, stagger: .065, ease: 'back.out(1.5)', clearProps: 'transform,opacity' });
+    gsap.from($('.q-otti', q), { y: 150, duration: .65, delay: .1, ease: 'back.out(1.8)', clearProps: 'transform' });
+  });
 }
 function show(html: string, pal: Pal | undefined, after: (root: HTMLElement) => void, animate = true) {
   const put = () => { stop?.(); stop = null; theme(pal); stage.innerHTML = html; scrollTo(0, 0); const root = stage.firstElementChild as HTMLElement; after(root); if (animate && !calm) gsap.from($$('[data-in]', root), { y: 26, opacity: 0, duration: .7, stagger: .055, ease: 'power3.out', clearProps: 'all' }); };
@@ -106,6 +114,9 @@ function quiz(animate = true) {
     const mark = (v: number[]) => { fc.clearRect(0, 0, 256, 256); drawMark(fc, 128, 128, 112, getComputedStyle(document.body).getPropertyValue('--fg').trim() || '#0c0c0e', i || S.a.length ? v : v.map(() => .45)); }; mark(cur);
     requestAnimationFrame(() => $('.prog i', root).style.width = (i + (S.a[i] !== undefined ? 1 : 0)) / QUESTIONS.length * 100 + '%');
     $$('.opt', root).forEach(b => b.onclick = () => choose(+b.dataset.k!, root, cur, mark));
+    // a new question often lands under a resting cursor: hold hover styling back until the pointer actually moves
+    const box = $('.opts', root), born = performance.now(), wake = () => { if (performance.now() - born > 700) { box.classList.remove('fresh'); removeEventListener('pointermove', wake); } };
+    box.classList.add('fresh'); addEventListener('pointermove', wake); stop = () => removeEventListener('pointermove', wake);
     $('[data-back]', root).onclick = back;
   }, animate);
 }
@@ -115,8 +126,14 @@ function choose(k: number, root: HTMLElement, cur: number[], mark: (v: number[])
   $$('.opt', root).forEach(b => { const on = +b.dataset.k! === k; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }); $('.opts', root).classList.add('done');
   $('.prog i', root).style.width = (i + 1) / QUESTIONS.length * 100 + '%';
   const to = profile('visionary', totals(S.a.slice(0, i + 1))), o = { p: 0 }; if (!calm) gsap.to(o, { p: 1, duration: .4, ease: 'power2.out', onUpdate: () => mark(cur.map((v, n) => v + (to[n] - v) * o.p)) });
-  if (!calm) gsap.fromTo('.q-otti', { y: 0 }, { y: -34, duration: .17, yoyo: true, repeat: 1, ease: 'power2.out' });
-  setTimeout(() => { const last = i + 1 >= QUESTIONS.length; if (!last) S.q = i + 1; wipe(last ? DARK.bg : QPAL[i + 1].bg, () => go(last ? 'gate' : 'quiz', false)); }, calm ? 0 : 380);
+  const on = $('.opt.on', root), r = on.getBoundingClientRect(), fresh = performance.now() - pt.t < 1500, ox = fresh ? pt.x : r.left + 44, oy = fresh ? pt.y : r.top + r.height / 2;
+  if (!calm) {       // the pick stamps, the rest clear out, Otti hops, then the next room opens from the point you pressed
+    gsap.fromTo('.q-otti', { y: 0 }, { y: -34, duration: .17, yoyo: true, repeat: 1, ease: 'power2.out' });
+    gsap.fromTo(on, { scale: 1 }, { scale: 1.04, duration: .13, yoyo: true, repeat: 1, ease: 'power2.out' });
+    gsap.to($$('.opt:not(.on)', root), { x: 80, opacity: 0, duration: .26, stagger: .045, ease: 'power2.in', delay: .1 });
+    gsap.to($$('.qleft > *', root), { y: -28, opacity: 0, duration: .24, stagger: .035, ease: 'power2.in', delay: .12 });
+  }
+  setTimeout(() => { const last = i + 1 >= QUESTIONS.length; if (!last) S.q = i + 1; wipe(last ? DARK.bg : QPAL[i + 1].bg, () => go(last ? 'gate' : 'quiz', false), ox, oy); }, calm ? 0 : 330);
 }
 function back() { if (locked) return; if (S.q > 0) { S.q--; go('quiz'); } else go('intro'); }
 addEventListener('keydown', e => {

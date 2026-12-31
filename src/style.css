@@ -309,3 +309,6 @@ dialog h2{font:900 30px/1 var(--serif);font-stretch:120%;text-transform:uppercas
 .f-otti{bottom:calc(var(--cw)*.860)}
 @media (max-width:860px){.rname,.rname.f-serif-i,.rname.f-serif,.rname.f-wide,.rname.f-narrow,.rname.f-sans{font-size:clamp(34px,10.500vw,52px)}.fan{margin:calc(var(--cw)*.900) auto 0}}
 @media (max-width:860px){.fan{margin-bottom:calc(var(--cw)*.620)}.holdwrap{margin-top:34px}}
+/* question changes: scripted motion owns these elements, so CSS transitions step aside and a resting cursor does not trigger hover */
+.opts.fresh .opt,.opts.done .opt{transition:none}
+.opts.fresh .opt:hover:not(.on):not(:focus-visible){background:color-mix(in srgb,var(--bg) 82%,#fff);color:var(--fg)}
