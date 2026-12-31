@@ -31,6 +31,8 @@ const caption = (id: Id) => `Apparently, I'm ${IDENTITIES[id].name}.\n\nWhat's y
 const shareURL = (id: Id) => `https://x.com/intent/post?text=${encodeURIComponent(caption(id))}`;
 const isPost = (u: string) => /^https?:\/\/(www\.|mobile\.)?(x|twitter)\.com\/[A-Za-z0-9_]+\/status\/\d+/.test(u.trim());
 const compareURL = () => (isPost(S.link) ? S.link.trim() : LAUNCH);
+/** Opens a reply to the announcement with the result already written. A real reply the visitor chooses to send. */
+const replyURL = (id: Id) => `https://x.com/intent/post?in_reply_to=${(LAUNCH.match(/status\/(\d+)/) || [])[1] || ''}&text=${encodeURIComponent(`I'm ${IDENTITIES[id].name}. What are you?`)}`;
 const ext = 'target="_blank" rel="noopener"';
 
 const say = (m: string) => { $('#say').textContent = ''; requestAnimationFrame(() => $('#say').textContent = m); };
@@ -83,21 +85,42 @@ function show(html: string, pal: Pal | undefined, after: (root: HTMLElement) => 
 }
 const go = (st: Stage, animate = true) => { S.stage = st; save(); ({ intro, quiz, gate, result } as Record<Stage, (a?: boolean) => void>)[st](animate); };
 
-/* ---------- 1. opening: a shouted question, a hand of eight cards, and Otti peeking over them ---------- */
+/* ---------- 1. opening: one question, one button, and a parade of Ottis carrying the eight identity cards ---------- */
 function intro(animate = true) {
   const resume = S.a.length > 0;
-  show(`<section class="screen intro">
-  <h1 data-in>What kind of <em>founder</em> are you?</h1>
-  <div class="hero2"><div class="lead"><p class="sub" data-in>Six questions. Eight founder identities. A new perspective on how you build.</p>
-  <div class="cta" data-in><button class="btn primary big" data-start>${resume ? 'Continue where you left off' : 'Discover your identity'}</button>${resume ? '<button class="txt" data-over>Start over</button>' : ''}<span class="fine">Free. 60 seconds. No signup.</span></div>
-  <p class="hand" data-in>psst, one of these is you</p></div>
-  <div class="fan" aria-hidden="true">${otti('f-otti')}${ORDER.map((_, i) => `<div class="rc" style="--i:${i}"><canvas></canvas></div>`).join('')}${sticker('i-bulb', 's1')}${sticker('i-plane', 's2')}</div></div>
+  show(`<section class="screen intro"><canvas class="crowd" aria-hidden="true"></canvas>
+  <div class="mid"><h1 data-in>What kind of <em>founder</em> are you?</h1>
+  <div class="cta" data-in><button class="btn primary big" data-start>${resume ? 'Continue' : 'Find out'}</button>${resume ? '<button class="txt" data-over>Start over</button>' : ''}</div>
+  <p class="fine" data-in>Six questions. 60 seconds. No signup.</p></div>
   ${footer()}</section>`, CREAM, root => {
-    const cards = $$('.rc', root); let alive = true;
-    const paint = () => { const cw = Math.round(cards[0].offsetWidth), d = Math.min(2, devicePixelRatio || 1); cards.forEach((c, i) => { const cv = $<HTMLCanvasElement>('canvas', c); cv.width = cw * d; cv.height = cw * 1.25 * d; drawCard(cv.getContext('2d')!, ORDER[i], cv.width, cv.height); }); };
-    addEventListener('resize', paint);
-    fontsReady().then(() => { if (!alive) return; paint(); if (!calm) { gsap.from(cards, { yPercent: 130, opacity: 0, duration: .8, stagger: .055, ease: 'back.out(1.6)', clearProps: 'transform,opacity' }); gsap.from($('.f-otti', root), { yPercent: 60, duration: .9, delay: .5, ease: 'back.out(2)', clearProps: 'transform' }); } });
-    stop = () => { alive = false; removeEventListener('resize', paint); };
+    const cv = $<HTMLCanvasElement>('.crowd', root), g = cv.getContext('2d')!; let alive = true, raf = 0, W = 0, H = 0, D = 1, mx = -999, my = -999, signs: HTMLCanvasElement[] = [];
+    // Otti as a sprite in three body colours, drawn from the same vector as everywhere else
+    const tint = (body: string) => { const im = new Image(); im.src = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-30 -40 300 330" width="180" height="198">${OTTI.replace(/var\(--ink\)/g, body).replace(/var\(--cream\)/g, '#F9F0DA').replace(/var\(--coral\)/g, body === '#FF6947' ? '#18263E' : '#FF6947').replace(/var\(--lime\)/g, '#D9EC65')}</svg>`); return im; };
+    const ottis = ['#18263E', '#7967E8', '#18263E', '#FF6947'].map(tint), hash = (a: number, b: number) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
+    const size = () => { D = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = W * D; cv.height = H * D; };
+    const draw = (now: number) => {
+      if (!alive) return; const t = lite ? 1.3 : now / 1000, small = W < 700, sx = small ? 78 : 112, sy = small ? 104 : 132, s = small ? 44 : 60;
+      g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, H); g.lineWidth = 2.5; g.strokeStyle = '#18263E'; g.lineJoin = 'round';
+      for (let j = 0, y = small ? 96 : 118; y < H + sy; j++, y += sy) {          // rows march in alternating directions
+        const base = t * 17 * (j % 2 ? -1 : 1) + j * 41;
+        for (let c = Math.floor((-sx - base) / sx); c * sx + base < W + sx; c++) {
+          const x = c * sx + base, h = hash(c, j), near = Math.max(0, 1 - Math.hypot(x - mx, y - s * .6 - my) / 170), hop = Math.abs(Math.sin(t * 3.1 + h * 6.28)) * 5 + near * 30, im = ottis[(h * 4) | 0], top = y - s * 1.1 - hop;
+          if (signs.length && hash(c + 9, j + 3) < .36) {                       // about a third of them carry a card
+            const card = signs[(hash(c + 5, j) * 8) | 0], cw = s * .7, ch = cw * 1.25; g.save(); g.translate(x + s * .06, top + s * .2); g.rotate(Math.sin(t * 2 + h * 9) * .07 + (h - .5) * .2); g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -s * .3); g.stroke(); g.drawImage(card, -cw / 2, -s * .3 - ch, cw, ch); g.strokeRect(-cw / 2, -s * .3 - ch, cw, ch); g.restore();
+          }
+          if (im.complete && im.naturalWidth) g.drawImage(im, x - s / 2, top, s, s * 1.1);
+        }
+      }
+      const rx = Math.min(W * .62, 640), ry = Math.max(250, Math.min(H * .4, 360)), cl = g.createRadialGradient(0, 0, 0, 0, 0, rx);   // an oval clearing for the question
+      cl.addColorStop(0, 'rgba(249,240,218,1)'); cl.addColorStop(.6, 'rgba(249,240,218,.96)'); cl.addColorStop(1, 'rgba(249,240,218,0)');
+      g.save(); g.translate(W / 2, H * .47); g.scale(1, ry / rx); g.fillStyle = cl; g.fillRect(-rx, -rx, rx * 2, rx * 2); g.restore();
+      const tp = g.createLinearGradient(0, 0, 0, 96); tp.addColorStop(0, 'rgba(249,240,218,1)'); tp.addColorStop(.55, 'rgba(249,240,218,.9)'); tp.addColorStop(1, 'rgba(249,240,218,0)'); g.fillStyle = tp; g.fillRect(0, 0, W, 96);
+      if (!lite) raf = requestAnimationFrame(draw);
+    };
+    const move = (e: PointerEvent) => { const r = cv.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; }, resize = () => { size(); if (lite) draw(0); };
+    addEventListener('pointermove', move, { passive: true }); addEventListener('resize', resize); size(); raf = requestAnimationFrame(draw);
+    fontsReady().then(() => { if (alive) { signs = ORDER.map(id => cardCanvas(id, 'portrait', 150)); if (lite) setTimeout(() => draw(0), 300); } });
+    stop = () => { alive = false; cancelAnimationFrame(raf); removeEventListener('pointermove', move); removeEventListener('resize', resize); };
     $('[data-start]', root).onclick = () => go(S.a.length >= QUESTIONS.length ? (S.stage === 'result' ? 'result' : 'gate') : 'quiz');
     const over = root.querySelector<HTMLElement>('[data-over]'); if (over) over.onclick = () => { S = { ...fresh(), followed: S.followed }; go('quiz'); };
   }, animate);
@@ -197,7 +220,7 @@ function result(animate = true) {
   <div class="rcopy"><p class="kick" data-in>Your founder identity for ${CONFIG.PROJECT_EDITION}</p><h1 class="rname f-${I.face}" data-in>${I.name}</h1>
   <p class="rdesc" data-in>${I.desc}</p><p class="rwhy" data-in>${explain(S.a, id)}</p>
   <dl class="facts" data-in><div><dt>Greatest strength</dt><dd>${I.strength}</dd></div><div><dt>Biggest blind spot</dt><dd>${I.blind}</dd></div><div><dt>Focus for 2027</dt><dd>${I.focus}</dd></div></dl>
-  <div class="acts" data-in><button class="btn primary" data-dl="square">Download my identity card</button><a class="btn" href="${shareURL(id)}" ${ext}>Share my result on X</a>${cmp ? `<a class="btn" href="${cmp}" ${ext}>Compare with other founders</a>` : ''}</div>
+  <div class="acts" data-in><button class="btn primary" data-dl="square">Download my identity card</button><a class="btn" href="${shareURL(id)}" ${ext}>Share my result on X</a>${cmp ? `<a class="btn" href="${cmp}" ${ext}>Compare with other founders</a>` : ''}${LAUNCH ? `<a class="btn" href="${replyURL(id)}" ${ext}>Reply with my identity</a>` : ''}</div>
   <p class="fine" data-in style="margin-top:12px">X cannot attach the image for you. Download the card, then add it to your post.</p>
   <div class="more" data-in><button class="txt" data-dl="portrait">Portrait card, 4:5</button><button class="txt" data-cap>Copy caption</button><a class="txt" href="${FOLLOW}" ${ext}>Follow ${CONFIG.CREATOR_SHORT_NAME} on X</a>${LAUNCH ? `<a class="txt" href="${LAUNCH}" ${ext}>View original announcement</a><button class="txt" data-cl>Copy announcement link</button>` : ''}<button class="txt" data-retake>Retake the quiz</button></div>
   <p class="disc" data-in>A playful self reflection experiment, not a validated psychological assessment.</p></div>${footer()}</section>`, I, root => {

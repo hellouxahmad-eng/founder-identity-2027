@@ -112,7 +112,7 @@ def launch(b):
     ok('announcement step appears from the environment variable', pg.get_attribute('.rowb a', 'href') == U)
     pg.click('[data-copy]'); pg.wait_for_timeout(200); ok('copy post link', pg.evaluate('navigator.clipboard.readText()') == U and pg.inner_text('.fb') == 'Link copied.')
     pg.click('[data-paste]'); pg.wait_for_timeout(300); ok('paste button', pg.input_value('.paste input') == U and pg.inner_text('.fb') == 'Link added.')
-    pg.click('[data-reveal]'); pg.wait_for_timeout(3600); hrefs = pg.eval_on_selector_all('.acts a', 'e=>e.map(a=>a.href)'); ok('compare opens the announcement, caption carries the site', len(hrefs) == 2 and hrefs[1] == U and os.environ['VITE_WEBSITE_URL'].split('//')[1] in hrefs[0])
+    pg.click('[data-reveal]'); pg.wait_for_timeout(3600); hrefs = pg.eval_on_selector_all('.acts a', 'e=>e.map(a=>a.href)'); ok('compare opens the announcement, caption carries the site', len(hrefs) == 3 and hrefs[1] == U and ('in_reply_to=' + U.split('/')[-1]) in hrefs[2] and os.environ['VITE_WEBSITE_URL'].split('//')[1] in hrefs[0])
     ctx.close(); ctx = b.new_context(viewport={'width': 1440, 'height': 900}); pg = ctx.new_page(); pg.goto(BASE); pg.wait_for_timeout(600); seed(pg, [0, 3, 3, 0, 0, 2], 'gate'); pg.click('[data-paste]'); pg.wait_for_timeout(400)
     ok('paste without clipboard permission falls back to manual paste', 'Paste into the field yourself' in pg.inner_text('.fb')); html = open(os.path.join(DIST, 'index.html')).read()
     ok('absolute canonical, social image and sitemap', ('href="%s/"' % os.environ['VITE_WEBSITE_URL']) in html and os.path.exists(os.path.join(DIST, 'sitemap.xml'))); ctx.close()
