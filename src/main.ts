@@ -111,8 +111,8 @@ function intro(animate = true) {
           if (im.complete && im.naturalWidth) g.drawImage(im, x - s / 2, top, s, s * 1.1);
         }
       }
-      const rx = Math.min(W * .62, 640), ry = Math.max(250, Math.min(H * .4, 360)), cl = g.createRadialGradient(0, 0, 0, 0, 0, rx);   // an oval clearing for the question
-      cl.addColorStop(0, 'rgba(249,240,218,1)'); cl.addColorStop(.6, 'rgba(249,240,218,.96)'); cl.addColorStop(1, 'rgba(249,240,218,0)');
+      const rx = Math.min(W * .62, Math.max(640, W * .46)), ry = Math.max(250, Math.min(H * .46, 480)), cl = g.createRadialGradient(0, 0, 0, 0, 0, rx);   // an oval clearing for the question
+      cl.addColorStop(0, 'rgba(249,240,218,1)'); cl.addColorStop(.66, 'rgba(249,240,218,.97)'); cl.addColorStop(1, 'rgba(249,240,218,0)');
       g.save(); g.translate(W / 2, H * .47); g.scale(1, ry / rx); g.fillStyle = cl; g.fillRect(-rx, -rx, rx * 2, rx * 2); g.restore();
       const tp = g.createLinearGradient(0, 0, 0, 96); tp.addColorStop(0, 'rgba(249,240,218,1)'); tp.addColorStop(.55, 'rgba(249,240,218,.9)'); tp.addColorStop(1, 'rgba(249,240,218,0)'); g.fillStyle = tp; g.fillRect(0, 0, W, 96);
       if (!lite) raf = requestAnimationFrame(draw);

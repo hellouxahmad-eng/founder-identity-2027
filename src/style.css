@@ -323,3 +323,5 @@ dialog h2{font:900 30px/1 var(--serif);font-stretch:120%;text-transform:uppercas
 .mid .fine{font-size:16px;font-weight:600;color:var(--fg)}
 .intro .foot{position:relative;z-index:1;margin-top:28px}
 @media (max-width:860px){.intro h1{font-size:clamp(44px,13.600vw,72px)}.mid .btn.big{width:auto;min-width:220px}.mid{min-height:calc(100svh - 120px - var(--st))}}
+/* short laptop screens: keep Otti clear of a long question */
+@media (min-width:861px) and (max-height:880px){.q-otti{width:clamp(92px,8.400vw,124px);bottom:-50px}.qtext{font-size:clamp(30px,3.200vw,46px)}}
