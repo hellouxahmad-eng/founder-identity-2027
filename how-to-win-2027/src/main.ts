@@ -1,6 +1,8 @@
 import './style.css';
 import { CONFIG } from './config';
-import { TRACKS, STOPS, TOTAL, type Kind } from './data';
+import { TRACKS, STOPS, TOTAL, LESSONS, HOURS, type Kind } from './data';
+import { P } from './icons';
+import ahmad from './assets/ahmad.jpg';
 
 type S = { stop: string | null; filter: Kind | 'All'; q: string; done: Set<string> };
 const KEY = 'how-to-win-2027';
@@ -16,7 +18,7 @@ const doneIn = (items: any[]) => items.filter(i => S.done.has(i[1])).length;
 const all = (t: typeof TRACKS[number]) => t.stops.flatMap(s => s.items);
 const ext = 'target="_blank" rel="noopener noreferrer"';
 const site = () => CONFIG.WEBSITE_URL || (/^https?:/.test(location.origin) && !/localhost|127\.0\.0\.1/.test(location.host) ? location.origin : '');
-const shareURL = () => `https://x.com/intent/post?text=${encodeURIComponent(`How to win in 2027.\n\n${TOTAL} free courses, guides and templates for designers and founders: ${TRACKS.map(t => t.name.toLowerCase()).join(', ')}. All in one place, no signup.\n\n${site()}`.trim())}`;
+const shareURL = () => `https://x.com/intent/post?text=${encodeURIComponent(`Stop paying for courses.\n\n${LESSONS} free courses and videos (${HOURS}+ hours) plus ${TOTAL - LESSONS} guides and templates for designers and founders: ${TRACKS.map(t => t.name.toLowerCase()).join(', ')}.\n\nAll in one place. $0, no signup.\n\n${site()}`.trim())}`;
 
 /* ---------- the night scene: moon, sky, four constellations, a moonlit range ---------- */
 const rng = (seed: number) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -29,14 +31,10 @@ function ridge(seed: number, base: number, amp: number, step: number, summit = 0
   const line = pts.map(p => `L${p[0]},${p[1].toFixed(1)}`).join(' ');
   return { d: `M-1400,1700 ${line} L3000,1700 Z`, rim: 'M' + line.slice(1), top, at: (x: number) => { const k = Math.max(0, Math.min(pts.length - 2, Math.floor((x + 1400) / step))), a = pts[k], b = pts[k + 1]; return a[1] + (b[1] - a[1]) * ((x - a[0]) / step); } };
 }
-/** One small line icon per track, drawn on a 24 grid. */
-const ICON: Record<string, string> = {
-  'sales': '<circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="4.6"/><circle cx="12" cy="12" r="1.3" class="f"/>',
-  'marketing': '<path d="M4 10v4h3l7 4V6l-7 4H4z"/><path d="M17.200 9.400a3.700 3.700 0 0 1 0 5.200"/><path d="M8 14.400V18a1.600 1.600 0 0 0 3.200 0v-1.900"/>',
-  'web-design': '<rect x="3" y="4.500" width="18" height="15" rx="2.600"/><path d="M3 9h18"/><path d="M11.600 12l1.900 5.600 1.200-2.400 2.400-1.200z" class="f"/>',
-  'saas': '<path d="M12 3c3 2.300 4.500 5.400 4.500 8.700L14.600 15H9.400L7.500 11.700C7.500 8.400 9 5.300 12 3z"/><circle cx="12" cy="9.600" r="1.700"/><path d="M9.400 15l-1.900 3.400 3-.7M14.600 15l1.900 3.400-3-.7M12 17.800v2.900"/>',
-};
-const icon = (id: string) => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICON[id]}</svg>`;
+const icon = (id: string, cls = 'ico') => `<svg class="${cls}" viewBox="0 0 256 256" aria-hidden="true"><path d="${P[id]}"/></svg>`;
+const lessons = (items: any[]) => items.filter(i => i[3] === 'Course' || i[3] === 'Video').length;
+const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const TITLE = (tag: string) => esc(CONFIG.SITE_NAME).replace(' win ', ` <${tag} class="it">win</${tag}> `);
 function scene() {
   const r = rng(2027), sky = Array.from({ length: 340 }, (_, i) => { const x = -1200 + r() * 4000, y = -760 + r() * 1560, rad = .5 + r() * r() * 1.9, o = .2 + r() * .7; return `<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${rad.toFixed(2)}" opacity="${o.toFixed(2)}"${i % 7 === 0 ? ` class="tw" style="--d:${(r() * 5).toFixed(1)}s"` : ''}/>`; }).join('');
   const haze = ridge(31, 846, 24, 64), far = ridge(11, 874, 34, 46), mid = ridge(5, 906, 30, 38, 96), near = ridge(23, 954, 26, 30);
@@ -49,7 +47,7 @@ function scene() {
     <path class="trail" d="M${first.x},${first.y + 24} V846"/>
     <polyline class="cl" points="${pts}" pathLength="1"/><polyline class="flow" points="${pts}" pathLength="1" style="--d:${ti * 1.7}s"/>
     <g class="hd" data-go="${first.id}" tabindex="0" role="button" aria-label="Open ${esc(t.name)}, ${n} resources"><rect class="card" x="${t.cx - 135}" y="204" width="270" height="98" rx="22"/><rect class="shine" x="${t.cx - 135}" y="204" width="270" height="98" rx="22" fill="url(#shine)"/>
-      <circle class="em" cx="${t.cx - 85}" cy="253" r="29"/><g class="ic" transform="translate(${t.cx - 85 - 16.800} ${253 - 16.800}) scale(1.4)">${ICON[t.id]}</g>
+      <circle class="em" cx="${t.cx - 85}" cy="253" r="29"/><path class="ic" transform="translate(${t.cx - 85 - 17} ${253 - 17}) scale(.1328)" d="${P[t.id]}"/>
       <text class="n" x="${t.cx - 42}" y="251" data-n="${n}">${n}</text><text class="t" x="${t.cx - 41}" y="278">${esc(t.name)}</text></g>
     ${t.stops.map((s, i) => { const core = 5 + Math.min(5, s.items.length / 2), f = core * 2.9; return `<g class="st${i ? '' : ' first'}" data-id="${s.id}" tabindex="0" role="button" aria-label="${esc(s.name)}, ${esc(t.name)}, ${s.items.length} resources" style="--i:${ti * 4 + i}">
       <circle class="hit" cx="${s.x}" cy="${s.y}" r="30"/><circle class="glow" cx="${s.x}" cy="${s.y}" r="${core * 4.6}" fill="url(#g-${t.id})"/>
@@ -61,21 +59,22 @@ function scene() {
   return `<svg class="map fresh" viewBox="0 0 1600 1000" role="group" aria-label="Four constellations of skills above a moonlit mountain range">
   <defs><linearGradient id="sky" gradientUnits="userSpaceOnUse" x1="0" y1="-300" x2="0" y2="1000"><stop offset="0" stop-color="#020611"/><stop offset=".5" stop-color="#051028"/><stop offset="1" stop-color="#0C2857"/></linearGradient>
   <radialGradient id="dawn" gradientUnits="userSpaceOnUse" cx="800" cy="930" r="1050" gradientTransform="translate(0 558) scale(1 .4)"><stop offset="0" stop-color="#58B6FF" stop-opacity=".6"/><stop offset=".45" stop-color="#2F7BFF" stop-opacity=".2"/><stop offset="1" stop-color="#2F7BFF" stop-opacity="0"/></radialGradient>
-  <radialGradient id="halo"><stop offset="0" stop-color="#BFE2FF" stop-opacity=".5"/><stop offset=".28" stop-color="#7DBEFF" stop-opacity=".2"/><stop offset=".6" stop-color="#4C97FF" stop-opacity=".07"/><stop offset="1" stop-color="#4C97FF" stop-opacity="0"/></radialGradient>
-  <radialGradient id="moon" cx=".36" cy=".32" r=".8"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".45" stop-color="#DCEDFF"/><stop offset="1" stop-color="#8FB6EE"/></radialGradient>
+  <radialGradient id="halo"><stop offset="0" stop-color="#FFE9B8" stop-opacity=".46"/><stop offset=".28" stop-color="#7DBEFF" stop-opacity=".2"/><stop offset=".6" stop-color="#4C97FF" stop-opacity=".07"/><stop offset="1" stop-color="#4C97FF" stop-opacity="0"/></radialGradient>
+  <radialGradient id="moon" cx=".36" cy=".32" r=".8"><stop offset="0" stop-color="#FFFEF6"/><stop offset=".45" stop-color="#FFF0CB"/><stop offset="1" stop-color="#E7C68A"/></radialGradient>
   <linearGradient id="dusk" x1=".2" y1=".1" x2=".95" y2=".95"><stop offset=".45" stop-color="#061230" stop-opacity="0"/><stop offset="1" stop-color="#061230" stop-opacity=".62"/></linearGradient>
   <clipPath id="disc"><circle cx="${mx}" cy="${my}" r="${mr}"/></clipPath>
   <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".13"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
   <linearGradient id="tail" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".95"/></linearGradient>
+  <filter id="rough" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".03" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G"/></filter>
   <radialGradient id="mistg"><stop offset="0" stop-color="#BFE0FF" stop-opacity=".22"/><stop offset="1" stop-color="#BFE0FF" stop-opacity="0"/></radialGradient>
   ${[['r0', '#1A3F7E', '#0F2C5E', 800, 900], ['r1', '#16396F', '#0A2048', 820, 940], ['r2', '#153668', '#071633', 790, 980], ['r3', '#0A1C40', '#030916', 915, 1040]].map(g => `<linearGradient id="${g[0]}" gradientUnits="userSpaceOnUse" x1="0" y1="${g[3]}" x2="0" y2="${g[4]}"><stop offset="0" stop-color="${g[1]}"/><stop offset="1" stop-color="${g[2]}"/></linearGradient>`).join('')}
   ${TRACKS.map(t => `<radialGradient id="g-${t.id}"><stop offset="0" stop-color="${t.color}" stop-opacity=".55"/><stop offset=".4" stop-color="${t.color}" stop-opacity=".15"/><stop offset="1" stop-color="${t.color}" stop-opacity="0"/></radialGradient>`).join('')}</defs>
   <rect x="-1400" y="-2000" width="4400" height="3800" fill="url(#sky)"/><rect x="-1400" y="300" width="4400" height="900" fill="url(#dawn)"/>
   <g class="par" data-k="5"><g class="sky" fill="#DCEBFF">${sky}</g>
     ${[[980, -40, 0], [300, 250, 7], [1250, 330, 13]].map(s => `<g class="shoot" style="--d:${s[2]}s"><path d="M${s[0]},${s[1]} l-150,52" stroke="url(#tail)"/></g>`).join('')}</g>
-  <g class="par" data-k="9"><g class="moon"><circle class="mh" cx="${mx}" cy="${my}" r="250" fill="url(#halo)"/><circle cx="${mx}" cy="${my}" r="${mr + 9}" fill="#BFE2FF" opacity=".16"/>
-    <circle cx="${mx}" cy="${my}" r="${mr}" fill="url(#moon)"/><g clip-path="url(#disc)"><g fill="#7FA6DD" opacity=".5">${[[-18, -14, 11], [16, 8, 15], [-22, 22, 7], [24, -24, 6], [2, 34, 8], [-38, 2, 5], [34, 30, 5]].map(c => `<circle cx="${mx + c[0]}" cy="${my + c[1]}" r="${c[2]}"/>`).join('')}</g>
-    <g fill="none" stroke="#F4FAFF" stroke-width="1.2" opacity=".5">${[[-18, -14, 11], [16, 8, 15], [-22, 22, 7]].map(c => `<path d="M${mx + c[0] - c[2] * .8},${my + c[1] + c[2] * .55} a${c[2]},${c[2]} 0 0 0 ${c[2] * 1.5},${c[2] * .3}"/>`).join('')}</g>
+  <g class="par" data-k="9"><g class="moon"><circle class="mh" cx="${mx}" cy="${my}" r="250" fill="url(#halo)"/><circle cx="${mx}" cy="${my}" r="${mr + 9}" fill="#FFE9B8" opacity=".16"/>
+    <circle cx="${mx}" cy="${my}" r="${mr}" fill="url(#moon)"/><g clip-path="url(#disc)"><g fill="#C9A468" opacity=".42">${[[-18, -14, 11], [16, 8, 15], [-22, 22, 7], [24, -24, 6], [2, 34, 8], [-38, 2, 5], [34, 30, 5]].map(c => `<circle cx="${mx + c[0]}" cy="${my + c[1]}" r="${c[2]}"/>`).join('')}</g>
+    <g fill="none" stroke="#FFFBEA" stroke-width="1.2" opacity=".55">${[[-18, -14, 11], [16, 8, 15], [-22, 22, 7]].map(c => `<path d="M${mx + c[0] - c[2] * .8},${my + c[1] + c[2] * .55} a${c[2]},${c[2]} 0 0 0 ${c[2] * 1.5},${c[2] * .3}"/>`).join('')}</g>
     <rect x="${mx - mr}" y="${my - mr}" width="${mr * 2}" height="${mr * 2}" fill="url(#dusk)"/></g></g></g>
   <g class="par" data-k="13"><path d="${haze.d}" fill="url(#r0)" opacity=".75"/><path d="${far.d}" fill="url(#r1)"/><path class="rim" d="${far.rim}"/></g>
   <ellipse class="mist" cx="420" cy="905" rx="760" ry="58" fill="url(#mistg)"/>
@@ -83,13 +82,18 @@ function scene() {
     <g class="flag"><path d="M800,${(mid.top + 2).toFixed(0)} v-32"/><path class="pen" d="M800,${(mid.top - 30).toFixed(0)} l21,6.500 l-21,6.500 z"/></g></g>
   <ellipse class="mist b" cx="1180" cy="948" rx="820" ry="52" fill="url(#mistg)"/>
   <g class="par" data-k="30"><path d="${near.d}" fill="url(#r3)"/><g fill="#040B1D">${pines}</g></g>
-  <g class="title" aria-hidden="true"><text class="h" x="62" y="126">${esc(CONFIG.SITE_NAME)}</text><text class="sub" x="66" y="170">${TRACKS.map((t, i) => i ? t.name[0].toLowerCase() + t.name.slice(1) : t.name).join(', ').replace(/, ([^,]*)$/, ' and $1')}. Pick a star to start.</text></g>
+  <g class="title" aria-hidden="true"><text class="h" x="62" y="126">${TITLE('tspan')}</text><path class="swash" d="M0,0"/><text class="sub" x="66" y="176">${LESSONS} free courses and videos. ${HOURS}+ hours of lessons. Every one of them $0.</text></g>
+  <g class="deco" aria-hidden="true">
+    <g transform="translate(1012 100) rotate(-8)"><circle class="sd" r="61"/><circle class="sd2" r="33"/><g>${still() ? '' : '<animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="60s" repeatCount="indefinite"/>'}<path id="sealp" d="M0,-43 a43,43 0 1 1 -0.010,0" fill="none"/><text class="stx"><textPath href="#sealp" textLength="262">FREE FOR THE COMMUNITY • NO SIGNUP • NO PAYWALL •</textPath></text></g><text class="z" y="15" text-anchor="middle">$0</text></g>
+    <g class="hand" transform="rotate(-6 1150 150)"><text x="1100" y="158">yes, all of it</text><path d="M1094,150 q-13,-1 -20,-11 m0,0 l1,9 m-1,-9 l9,2"/></g>
+    <g class="hand"><text x="862" y="696" text-anchor="end">start at</text><text x="862" y="721" text-anchor="end">the bottom</text><path d="M870,708 q11,-6 22,0 m0,0 l-4,-8 m4,8 l-9,1"/></g>
+  </g>
   ${TRACKS.map(track).join('')}</svg>`;
 }
 
 /* ---------- the panel ---------- */
-const row = (i: any[], tag = '') => `<li class="res${S.done.has(i[1]) ? ' is-done' : ''}"><label class="ck"><input type="checkbox" data-url="${esc(i[1])}" ${S.done.has(i[1]) ? 'checked' : ''} aria-label="Mark ${esc(i[0])} as learned"><span></span></label>
-  <div><a href="${esc(i[1])}" ${ext}>${esc(i[0])}</a><p>${esc(i[4])}</p><p class="meta"><span>${esc(i[2])}</span><span class="kind">${i[3]}</span>${tag}</p></div></li>`;
+const row = (i: any[], tag = '') => `<li class="res${S.done.has(i[1]) ? ' is-done' : ''}${i[6] ? ' best' : ''}"><label class="ck"><input type="checkbox" data-url="${esc(i[1])}" ${S.done.has(i[1]) ? 'checked' : ''} aria-label="Mark ${esc(i[0])} as learned"><span></span></label>
+  <div>${i[6] ? '<span class="pick">start with this</span>' : ''}<a href="${esc(i[1])}" ${ext}>${esc(i[0])}</a><p>${esc(i[4])}</p><p class="meta"><span class="kind k-${i[3].toLowerCase()}">${icon(i[3] === 'Course' ? 'course' : i[3] === 'Video' ? 'video' : 'read', 'ki')}${i[3]}</span>${i[5] ? `<span class="len">${esc(i[5])}</span>` : ''}<span>${esc(i[2])}</span>${tag}</p></div></li>`;
 const bar = (d: number, n: number, label = 'learned') => `<div class="prog"><div class="bar"><i style="width:${(d / n) * 100}%"></i></div><p class="mono">${d} of ${n} ${label}</p></div>`;
 
 function panel() {
@@ -102,19 +106,24 @@ function panel() {
     return;
   }
   if (!s) {
-    el.innerHTML = `<div class="pin intro"><p class="badge">Free for the community</p><h1>${esc(CONFIG.SITE_NAME)}</h1>
-      <p class="lead">${TOTAL} free courses, guides and templates for designers and founders, in one place. No signup, no paywall.</p>
+    el.innerHTML = `<div class="pin intro"><p class="badge">Free for the community</p><h1>${TITLE('em')}</h1>
+      <p class="hook">Stop paying for courses. The good ones are already <em>free.</em></p>
+      <div class="rc"><div class="rcpt"><p class="rh"><span>${esc(CONFIG.SITE_NAME)}</span><span>No. 2027</span></p>
+        <dl><div><dt><b>${LESSONS}</b> courses and video lessons</dt><dd>$0.00</dd></div><div><dt><b>${HOURS}+</b> hours of video, counted</dt><dd>$0.00</dd></div><div><dt><b>${TOTAL - LESSONS}</b> guides, docs and templates</dt><dd>$0.00</dd></div><div><dt>Signup, email, card</dt><dd>none</dd></div></dl>
+        <p class="rt"><span>Total</span><span class="tot">$0.00<svg class="circ" viewBox="0 0 120 44" preserveAspectRatio="none" aria-hidden="true"><path d="M10,25 C5,11 38,3 68,4 C98,5 117,14 113,27 C109,39 72,42 42,40 C17,38 3,31 11,17"/></svg></span></p>
+        <p class="scrib" aria-hidden="true">yes, really.</p></div></div>
+      <div class="acts"><a class="btn primary" href="${shareURL()}" ${ext}>Share on X</a><a class="btn" href="${CONFIG.X_PROFILE}" ${ext}>Follow @${CONFIG.X_USERNAME}</a></div>
       ${bar(S.done.size, TOTAL)}
       <div class="tracks">${TRACKS.map(t => { const it = all(t), d = doneIn(it); return `<button class="trk" data-go="${t.stops[0].id}" style="--c:${t.color}"><span class="em">${icon(t.id)}</span><span class="nm"><b>${esc(t.name)}</b><small>${esc(t.about)}</small></span><span class="mono">${d}/${it.length}</span><span class="bar"><i style="width:${(d / it.length) * 100}%"></i></span></button>`; }).join('')}</div>
-      <div class="acts"><a class="btn primary" href="${shareURL()}" ${ext}>Share on X</a><a class="btn" href="${CONFIG.X_PROFILE}" ${ext}>Follow @${CONFIG.X_USERNAME}</a></div>
-      <footer><p><strong>${CONFIG.ATTRIBUTION}</strong></p><p>Tick what you finish and your progress is saved in this browser. Collected by ${CONFIG.CREATOR_NAME}, ${CONFIG.LINKS_COLLECTED}. Every link goes to the original creator.</p>
+      <div class="me"><img src="${ahmad}" alt="" width="48" height="48"><p>${esc(CONFIG.NOTE)}</p><span class="sig" aria-hidden="true">${CONFIG.CREATOR_SHORT_NAME}</span></div>
+      <footer><p><strong>${CONFIG.ATTRIBUTION}</strong></p><p>Tick what you finish and your progress is saved in this browser. Collected by ${CONFIG.CREATOR_NAME}, ${CONFIG.LINKS_COLLECTED}. Every link goes to the original creator. Hours are counted only where a course states its own length, so the real total is higher.</p>
       <p class="links"><a href="${CONFIG.CALENDLY}" ${ext}>Work with me</a><a href="mailto:${CONFIG.EMAIL}">${CONFIG.EMAIL}</a></p></footer></div>`;
     return;
   }
   const t = s.track, kinds = [...new Set(s.items.map(i => i[3]))], items = s.items.filter(i => S.filter === 'All' || i[3] === S.filter), d = doneIn(s.items), k = s.n - 1, full = d === s.items.length;
   el.innerHTML = `<div class="pin" style="--c:${t.color}"><button class="txt" data-close>Back to all tracks</button>
     <p class="eyebrow"><span class="pill">${esc(t.name)}</span><span class="mono">Skill ${s.n} of ${t.stops.length}</span></p>
-    <h2>${esc(s.name)}</h2><p class="lead">${esc(s.about)}</p>${bar(d, s.items.length)}
+    <h2>${esc(s.name)}</h2><p class="lead">${esc(s.about)}</p><p class="mono sum">${lessons(s.items)} courses and videos, ${s.items.length - lessons(s.items)} to read. All free.</p>${bar(d, s.items.length)}
     ${kinds.length > 1 ? `<div class="chips" role="group" aria-label="Filter by type">${['All', ...kinds].map(x => `<button class="chip${S.filter === x ? ' on' : ''}" data-kind="${x}" aria-pressed="${S.filter === x}">${x}</button>`).join('')}</div>` : ''}
     <ul class="list">${items.map(i => row(i)).join('')}</ul>
     <button class="btn wide" data-all="${full ? 'off' : 'on'}">${full ? 'Clear this skill' : 'Mark all as learned'}</button>
@@ -133,9 +142,9 @@ function view(): number[] {
   const k = w / rw; return [x, y - padT * k, w + padR * k, h + padT * k];   // grow the view under the panel and the top bar
 }
 function camera(instant = false) {
-  const to = view(), from = vb.slice(), t0 = performance.now(), still = instant || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const to = view(), from = vb.slice(), t0 = performance.now(), hold = instant || still();
   cancelAnimationFrame(anim);
-  const step = (now: number) => { const p = still ? 1 : Math.min(1, (now - t0) / 620), e = p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; vb = from.map((v, i) => v + (to[i] - v) * e); svg().setAttribute('viewBox', vb.map(v => v.toFixed(1)).join(' ')); if (p < 1) anim = requestAnimationFrame(step); };
+  const step = (now: number) => { const p = hold ? 1 : Math.min(1, (now - t0) / 620), e = p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; vb = from.map((v, i) => v + (to[i] - v) * e); svg().setAttribute('viewBox', vb.map(v => v.toFixed(1)).join(' ')); if (p < 1) anim = requestAnimationFrame(step); };
   step(t0);
 }
 
@@ -165,7 +174,7 @@ function go(id: string | null, push = true) {
 /* ---------- page ---------- */
 $('#app').innerHTML = `<header class="top"><a class="brand" href="./" aria-label="${CONFIG.SITE_NAME}, home"><svg viewBox="0 0 34 24" aria-hidden="true"><path d="M4 20 L12 12 L20 15 L29 4" fill="none" stroke="#6CCBFF" stroke-width="1.6" stroke-linecap="round" opacity=".7"/><circle cx="4" cy="20" r="2.4" fill="#6CCBFF"/><circle cx="12" cy="12" r="2.4" fill="#6CCBFF"/><circle cx="20" cy="15" r="2.4" fill="#6CCBFF"/><circle cx="29" cy="4" r="3.2" fill="#fff"/></svg><b>${esc(CONFIG.SITE_NAME)}</b></a>
   <label class="search"><span class="sr">Search all resources</span><input type="search" placeholder="Search ${TOTAL} free resources" autocomplete="off" spellcheck="false"><kbd aria-hidden="true">/</kbd></label>
-  <a class="by" href="${CONFIG.X_PROFILE}" ${ext}>by ${CONFIG.CREATOR_SHORT_NAME}</a></header>
+  <a class="by" href="${CONFIG.X_PROFILE}" ${ext}><img src="${ahmad}" alt="" width="28" height="28">by ${CONFIG.CREATOR_SHORT_NAME}</a></header>
   <main><section class="stage" aria-label="Map"><nav class="crumb" aria-label="Where you are"></nav>${scene()}<div class="tip" role="tooltip" hidden></div></section><aside class="panel" aria-live="polite"></aside>
   <section class="lines" aria-label="All skills">${TRACKS.map(t => `<div class="ml" style="--c:${t.color}"><h3>${esc(t.name)}<span class="mono">${all(t).length}</span></h3><ol>${t.stops.map(s => `<li><button class="ms" data-go="${s.id}"><span>${esc(s.name)}</span><span class="mono"></span></button></li>`).join('')}</ol></div>`).join('')}</section></main>`;
 
@@ -175,7 +184,7 @@ function hideTip() { tip().hidden = true; }
 function showTip(g: SVGGElement) {
   const s = byId(g.dataset.id!)!, el = tip(), c = $('.core', g).getBoundingClientRect(), st = $('.stage').getBoundingClientRect(), d = doneIn(s.items);
   el.style.setProperty('--c', s.track.color);
-  el.innerHTML = `<p class="eyebrow"><span class="pill">${esc(s.track.name)}</span></p><b>${esc(s.name)}</b><p>${esc(s.about)}</p><p class="mono">${s.items.length} free resources${d ? `, ${d} learned` : ''}</p>`;
+  el.innerHTML = `<p class="eyebrow"><span class="pill">${esc(s.track.name)}</span></p><b>${esc(s.name)}</b><p>${esc(s.about)}</p><p class="mono">${lessons(s.items)} courses and videos, ${s.items.length} free in all${d ? `, ${d} learned` : ''}</p>`;
   el.hidden = false;
   const w = el.offsetWidth, h = el.offsetHeight, limit = $('.panel').getBoundingClientRect().left - st.left - 12;
   let x = c.right - st.left + 18, y = c.top - st.top - 18; if (x + w > limit) x = c.left - st.left - w - 18; y = Math.max(76, Math.min(st.height - h - 12, y));
@@ -212,6 +221,8 @@ document.addEventListener('change', e => {
 $<HTMLInputElement>('.search input').addEventListener('input', e => { S.q = (e.target as HTMLInputElement).value; panel(); });
 addEventListener('keydown', e => { if (e.key === '/' && !(e.target as Element).matches('input, textarea')) { e.preventDefault(); $<HTMLInputElement>('.search input').focus(); return; }
   if (e.key === 'Escape') { if (S.q) { S.q = ''; $<HTMLInputElement>('.search input').value = ''; panel(); } else if (S.stop) go(null); } });
+/* a pen stroke under the one word that matters, placed once the fonts have loaded */
+(document as any).fonts?.ready.then(() => { try { const h = $<SVGTextElement>('.title .h'), a = h.getStartPositionOfChar(7), b = h.getEndPositionOfChar(9), w = b.x - a.x; $('.swash').setAttribute('d', `M${(a.x - 4).toFixed(0)},${a.y + 15} q${(w * .3).toFixed(0)},-9 ${(w * .56).toFixed(0)},-4 t${(w * .5).toFixed(0)},-2 M${(a.x + w * .3).toFixed(0)},${a.y + 26} q${(w * .3).toFixed(0)},-6 ${(w * .6).toFixed(0)},-3`); } catch { /* the title is not drawn on phones */ } });
 addEventListener('hashchange', () => go(location.hash.slice(1) || null, false));
 addEventListener('resize', () => camera(true));
 // Inside Claude's viewer a new version reloads the page: hand back the open skill and the search so nothing is lost.
@@ -219,4 +230,4 @@ const hot = (window as any).claude?.hot;
 const boot = (d: any = {}) => { vb = view(); go(d.stop || location.hash.slice(1) || null, false); camera(true); if (d.q) { S.q = d.q; $<HTMLInputElement>('.search input').value = d.q; panel(); } };
 try { hot?.snapshot?.(() => ({ stop: S.stop, q: S.q })); } catch { /* not in the viewer */ }
 if (hot?.ready) hot.ready(boot); else boot(hot?.data ?? {});
-(window as any).__sm = { TRACKS, STOPS, TOTAL, state: S };
+(window as any).__sm = { TRACKS, STOPS, TOTAL, LESSONS, HOURS, state: S };

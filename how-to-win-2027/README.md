@@ -1,7 +1,12 @@
 # How to win in 2027
 
 A free library of courses, guides and templates for designers and founders, shown as four constellations over a mountain ridge.
-Tracks: sales, marketing, web design, building a SaaS. 27 skills, 188 free resources.
+Tracks: sales, marketing, web design, building a SaaS. 27 skills, 222 free resources, of which 63 are courses and videos (91+ hours, counted only where a course states its own length).
+
+Every skill has one top pick, shown first with a handwritten "start with this". To change it, move the `true` at the end of a row in `src/data.ts`.
+The note beside the photo is `NOTE` in `src/config.ts`; the photo is `src/assets/ahmad.jpg`.
+No dollar value is printed anywhere except $0: the site does not claim what the courses are "worth".
+Icons are from Phosphor (MIT). Fonts: Bricolage Grotesque, Figtree, JetBrains Mono, Instrument Serif, Covered By Your Grace (all open licences, bundled).
 Built by Ahmad Ali Khan (@ahmad_Uxflow). Made with Love by Ahmad.
 
 ## Run it

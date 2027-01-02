@@ -12,4 +12,6 @@ export const CONFIG = {
   EMAIL: 'hellouxahmad@gmail.com',
   ATTRIBUTION: 'Made with Love by Ahmad.',
   LINKS_COLLECTED: 'January 2027',
+  /** The short note beside your photo. It is written in your voice, so change it to your own words. */
+  NOTE: 'Free courses for designers and founders, collected in one place so you do not have to hunt for them. Start at the bottom star of a track and work your way up.',
 };

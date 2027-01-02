@@ -1,5 +1,5 @@
 """Browser checks and screenshots for How to win in 2027. Usage: python3 tools/qa.py  (build first: npm run build)"""
-import os, sys, json, threading, http.server, socketserver, functools
+import os, sys, re, json, threading, http.server, socketserver, functools
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); SHOTS = ROOT + '/shots'; os.makedirs(SHOTS, exist_ok=True)
 class Q(http.server.SimpleHTTPRequestHandler):
@@ -12,24 +12,37 @@ with sync_playwright() as pw:
     c = b.new_context(viewport={'width': 1440, 'height': 810}, device_scale_factor=2); p = c.new_page(); errs = []
     p.on('console', lambda m: m.type == 'error' and errs.append(m.text)); p.on('pageerror', lambda e: errs.append(str(e)))
     p.goto(BASE); p.wait_for_timeout(2600)
-    d = p.evaluate("() => ({lines: __sm.TRACKS.length, stops: __sm.STOPS.length, total: __sm.TOTAL, urls: __sm.STOPS.flatMap(s => s.items.map(i => i[1]))})")
-    ok('data: 4 tracks, 27 skills, 188 resources', (d['lines'], d['stops'], d['total']) == (4, 27, 188), d)
+    d = p.evaluate("() => ({lines: __sm.TRACKS.length, stops: __sm.STOPS.length, total: __sm.TOTAL, lessons: __sm.LESSONS, hours: __sm.HOURS, tops: __sm.STOPS.map(s => s.items.filter(i => i[6]).length), first: __sm.STOPS.every(s => s.items[0][6]), kinds: [...new Set(__sm.STOPS.flatMap(s => s.items.map(i => i[3])))], urls: __sm.STOPS.flatMap(s => s.items.map(i => i[1]))})")
+    T, L, H = d['total'], d['lessons'], d['hours']
+    ok('data: 4 tracks, 27 skills, 222 resources, 63 courses and videos', (d['lines'], d['stops'], T, L) == (4, 27, 222, 63), d)
+    ok('every skill has one top pick and it is listed first', d['tops'] == [1] * 27 and d['first'] and 'Video' in d['kinds'])
     ok('every link is https and unique', all(u.startswith('https://') for u in d['urls']) and len(set(d['urls'])) == len(d['urls']))
     ok('map draws every stop', p.locator('.st').count() == 27 and p.locator('.cl').count() == 4)
-    ok('hero numbers come from the data', 'How to win in 2027' in p.locator('.title').text_content() and '188 free courses' in p.locator('.panel .lead').inner_text() and 'Search 188 free resources' == p.locator('.search input').get_attribute('placeholder'))
+    ok('hero numbers come from the data', 'How to win in 2027' in p.locator('.title').text_content() and '%d free courses and videos. %d+ hours' % (L, H) in p.locator('.title').text_content() and str(L) in p.locator('.rcpt dl').inner_text() and '%d+' % H in p.locator('.rcpt dl').inner_text() and 'Search %d free resources' % T == p.locator('.search input').get_attribute('placeholder'))
+    money = re.findall(r'\$[\d][\d,.]*[MKk]?', p.locator('body').inner_text() + ' ' + p.locator('.map').text_content())
+    ok('the only price on the page is zero', money and all(m in ('$0', '$0.00', '$0.') for m in money), money)
+    ok('share button is above the fold', p.locator('.acts .primary').bounding_box()['y'] + 46 < 810)
+    deco = p.evaluate("() => [...document.querySelectorAll('.hand text, .deco circle.sd')].map(t => { const r = t.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; })")
     boxes = p.evaluate("() => [...document.querySelectorAll('.st .lb')].map(t => { const r = t.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom, t.textContent]; })")
     st = p.locator('.stage').bounding_box()
     ok('no label leaves the map area', all(x0 >= st['x'] - 1 and y0 >= st['y'] - 1 and x1 <= st['x'] + st['width'] + 1 and y1 <= st['y'] + st['height'] + 1 for x0, y0, x1, y1, _ in boxes), [x for x in boxes if x[1] < st['y']])
     hit = [(a[4], b[4]) for i, a in enumerate(boxes) for b in boxes[i + 1:] if a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]]
     ok('no two star labels overlap', not hit, hit[:4])
+    cards = p.evaluate("() => [...document.querySelectorAll('.hd .card, .title text')].map(t => { const r = t.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom, '']; })")
+    hit = [(a, b[4]) for a in deco for b in boxes + cards if a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]]
+    ok('handwriting and the seal sit clear of labels, cards and the title', not hit, hit[:3])
     p.screenshot(path=SHOTS + '/01-map.png')
     bad = []
     for s in p.evaluate("() => __sm.STOPS.map(s => [s.id, s.items.length, s.name])"):
         p.evaluate("id => document.querySelector('.st[data-id=\"' + id + '\"]').dispatchEvent(new MouseEvent('click', {bubbles: true}))", s[0]); p.wait_for_timeout(20)
         if p.locator('.panel .res').count() != s[1] or p.locator('.panel h2').inner_text() != s[2] or not p.url.endswith('#' + s[0]): bad.append(s[0])
     ok('every stop opens its own list', not bad, bad)
+    p.evaluate("() => document.querySelector('.st[data-id=\"seo\"]').dispatchEvent(new MouseEvent('click', {bubbles: true}))")
+    ok('a skill shows its top pick, the kind and the length', p.locator('.panel .res').first.locator('.pick').count() == 1 and p.locator('.panel .res .pick').count() == 1 and p.locator('.panel .res').first.locator('.kind').inner_text() == 'Course' and '2 hr, 14 lessons' in p.locator('.panel .res').first.inner_text() and 'courses and videos' in p.locator('.panel .sum').inner_text())
+    over = p.evaluate("() => { const r = [...document.querySelectorAll('.panel .res')].map(e => e.getBoundingClientRect()); return r.some((a, i) => i && a.top < r[i - 1].bottom - 1) || [...document.querySelectorAll('.panel .res')].some(e => e.scrollHeight > e.clientHeight + 2); }")
+    ok('resource cards do not overlap or overflow', not over)
     ok('links open in a new tab safely', p.evaluate("() => [...document.querySelectorAll('.panel .res a')].every(a => a.target === '_blank' && a.rel.includes('noopener'))"))
-    p.keyboard.press('Escape'); p.wait_for_timeout(900); p.locator('.st[data-id="webflow"]').click(); p.wait_for_timeout(1000); p.screenshot(path=SHOTS + '/02-stop.png')
+    p.keyboard.press('Escape'); p.wait_for_timeout(900); p.locator('.st[data-id="webflow"]').click(); p.mouse.move(640, 790); p.wait_for_timeout(1000); p.screenshot(path=SHOTS + '/02-stop.png')
     n = p.locator('.panel .res').count(); p.locator('.chip[data-kind="Cloneable"]').click()
     ok('type filter narrows the list', 0 < p.locator('.panel .res').count() < n and p.locator('.panel .res .kind').all_inner_texts() == ['Cloneable'] * p.locator('.panel .res').count())
     p.locator('.chip[data-kind="All"]').click(); p.locator('.panel .ck').first.click(); p.locator('.panel .ck').nth(1).click()
@@ -40,7 +53,7 @@ with sync_playwright() as pw:
     p.reload(); p.wait_for_timeout(600)
     ok('progress and the open stop survive a reload', '2 of %d learned' % n in p.locator('.panel .prog').inner_text() and p.locator('.panel h2').inner_text() == 'Webflow')
     p.locator('.panel [data-go="framer"]').click(); ok('next stop button walks the line', p.locator('.panel h2').inner_text() == 'Framer')
-    p.keyboard.press('Escape'); ok('Escape returns to the start panel', p.locator('.panel .tracks').count() == 1 and '2 of 188 learned' in p.locator('.panel .prog').inner_text())
+    p.keyboard.press('Escape'); ok('Escape returns to the start panel', p.locator('.panel .tracks').count() == 1 and '2 of %d learned' % T in p.locator('.panel .prog').inner_text())
     p.wait_for_timeout(900); p.locator('.st[data-id="pricing"]').focus(); p.keyboard.press('Enter'); ok('keyboard opens a skill', p.locator('.panel h2').inner_text() == 'Pricing your work')
     p.locator('.search input').fill('gsap'); p.wait_for_timeout(80)
     ok('search finds across stops', p.locator('.panel .res').count() >= 7 and 'results' in p.locator('.panel h2').inner_text())
@@ -49,13 +62,13 @@ with sync_playwright() as pw:
     ok('breadcrumb shows where you are', p.locator('.crumb').inner_text().replace('\n', ' ').split() == 'Map / Building a SaaS / Startup ideas'.split())
     href = p.evaluate("() => { document.querySelector('[data-close]')?.click(); return document.querySelector('.acts a').href; }")
     p.locator('.trk').nth(2).click(); ok('a track row opens that track', p.locator('.panel h2').inner_text() == 'UI foundations'); p.keyboard.press('Escape')
-    ok('share link is a plain X post intent', href.startswith('https://x.com/intent/post?text=') and '188' in href)
+    ok('share link is a plain X post intent', href.startswith('https://x.com/intent/post?text=') and str(L) in href and 'Stop%20paying' in href)
     ok('no console errors on desktop', not errs, errs[:3])
     c.close()
     c = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=3, is_mobile=True, has_touch=True); p = c.new_page(); errs = []
     p.on('console', lambda m: m.type == 'error' and errs.append(m.text)); p.on('pageerror', lambda e: errs.append(str(e)))
     p.goto(BASE); p.wait_for_timeout(900)
-    ok('phone shows the skill lists under a banner', p.locator('.lines').is_visible() and p.locator('.panel h1').is_visible() and p.locator('.ms').count() == 27)
+    ok('phone shows the hook, the receipt and the skill lists', p.locator('.lines').is_visible() and p.locator('.panel h1').is_visible() and p.locator('.rcpt').is_visible() and p.locator('.hook').is_visible() and p.locator('.ms').count() == 27)
     ok('phone has no sideways scroll', p.evaluate("() => document.documentElement.scrollWidth <= innerWidth"))
     p.screenshot(path=SHOTS + '/03-phone.png', full_page=True)
     p.locator('.ms[data-go="prompting"]').tap(); p.wait_for_timeout(300)

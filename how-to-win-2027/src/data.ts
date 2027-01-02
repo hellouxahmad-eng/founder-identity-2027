@@ -1,30 +1,33 @@
-/** The whole map. Add a resource by adding one row: [title, url, source, type, one line on why it is worth opening].
+/** The whole map. Add a resource by adding one row:
+ *  [title, url, source, type, one line on why it is worth opening, length if the source states one, true for a top pick].
  *  Counts on the site are computed from this file, never typed by hand. Stops are listed from the first skill to learn to the last. */
-export type Kind = 'Course' | 'Guide' | 'Docs' | 'Article' | 'Template' | 'Cloneable' | 'Examples';
-export type Row = [title: string, url: string, source: string, kind: Kind, note: string];
+export type Kind = 'Course' | 'Video' | 'Guide' | 'Docs' | 'Article' | 'Template' | 'Cloneable' | 'Examples';
+export type Row = [title: string, url: string, source: string, kind: Kind, note: string, length?: string, top?: boolean];
 export interface Stop { id: string; name: string; short: string; about: string; x: number; y: number; items: Row[] }
 export interface Track { id: string; name: string; color: string; cx: number; about: string; stops: Stop[] }
 
 export const TRACKS: Track[] = [
   { id: 'sales', name: 'Sales', color: '#6CCBFF', cx: 210, about: 'Find clients, start conversations and close them.', stops: [
     { id: 'finding-clients', name: 'Finding clients', short: 'Finding clients', about: 'Where the first few projects come from, and how to keep them coming.', x: 122, y: 710, items: [
+      ['The Freelancer’s Journey, in the Webflow video library', 'https://help.webflow.com/videos', 'Webflow University', 'Course', 'A free, full course on building a freelance web design career.', '', true],
       ['7 steps to finding meaningful freelance design work', 'https://webflow.com/blog/how-to-find-freelance-design-work', 'Webflow Blog', 'Guide', 'Getting the first contracts, after which it gets easier.'],
       ['How to get web design clients fast: 5 key steps', 'https://webflow.com/blog/how-to-get-web-design-clients-fast', 'Webflow Blog', 'Guide', 'A short plan you can start on this week.'],
       ['Top tips to get web design clients fast', 'https://dribbble.com/resources/how-to-get-web-design-clients-fast', 'Dribbble', 'Guide', 'Nine strategies, starting with your personal brand.'],
       ['Finding web design clients', 'https://www.shopify.com/partners/blog/finding-web-design-clients', 'Shopify Partners', 'Guide', 'Seven tactics, including how to cold pitch well.'],
       ['How to get web design clients', 'https://kinsta.com/blog/how-to-get-web-design-clients/', 'Kinsta', 'Guide', 'Also covers how to spot a good client before you sign.'],
-      ['Where and how to get web design clients, fast', 'https://www.godaddy.com/resources/skills/get-web-design-clients-fast', 'GoDaddy', 'Guide', 'Tactics for a slow month, such as a productised offer.'],
-      ['Finding web design clients in 7 steps', 'https://websitesetup.org/how-to-get-web-design-clients/', 'WebsiteSetup', 'Guide', 'A simple process, including agency subcontracting.'],
     ] },
     { id: 'cold-outreach', name: 'Cold outreach', short: 'Cold outreach', about: 'A short, relevant email to the right person still opens more doors than anything else.', x: 268, y: 658, items: [
+      ['The ultimate guide to cold sales emails', 'https://www.nutshell.com/blog/best-cold-emails-ever', 'Nutshell', 'Guide', 'How to write one, plus 16 templates approved by sales experts.', '', true],
       ['Cold email outreach: a complete guide to getting more replies', 'https://pipeline.zoominfo.com/sales/cold-email-outreach', 'ZoomInfo', 'Guide', 'Strategy first, then writing, with the legal basics covered.'],
       ['Email outreach for B2B marketing and sales', 'https://pipeline.zoominfo.com/marketing/email-outreach', 'ZoomInfo', 'Guide', 'Includes an annotated example you can model.'],
-      ['The ultimate guide to cold sales emails', 'https://www.nutshell.com/blog/best-cold-emails-ever', 'Nutshell', 'Guide', 'How to write one, plus 16 templates approved by sales experts.'],
       ['The B2B cold emailing blueprint', 'https://instantly.ai/blog/b2b-cold-emailing/', 'Instantly', 'Guide', 'A proven structure instead of another list of tips.'],
       ['10 cold email templates for B2B sales', 'https://www.pipedrive.com/en/resources/cold-email-templates', 'Pipedrive', 'Template', 'Templates with advice on when to use each.'],
       ['14 cold email templates for B2B', 'https://www.leadfeeder.com/blog/lead-generation/cold-email-templates-b2b/', 'Leadfeeder', 'Template', 'Templates, subject line tips and what good emails share.'],
     ] },
     { id: 'sales-calls', name: 'Sales calls', short: 'Sales calls', about: 'Ask better questions, listen more than you talk, and the close gets easy.', x: 134, y: 584, items: [
+      ['Inbound Sales Certification', 'https://academy.hubspot.com/courses/inbound-sales', 'HubSpot Academy', 'Course', 'Free certification on finding buyers, outreach and running the conversation.', '3 hr 6 min, 22 videos', true],
+      ['How to Sell, by Tyler Bosmeny', 'https://blog.ycombinator.com/how-to-sell-by-tyler-bosmeny/', 'Y Combinator', 'Video', 'Why the founder has to make the first sales, and how to do it.'],
+      ['Free Sales Training', 'https://www.hubspot.com/sales/sales-training', 'HubSpot Academy', 'Course', 'All of HubSpot’s free sales courses in one place.'],
       ['Master discovery calls', 'https://business.linkedin.com/sell/resources/sales-terms/discovery-call', 'LinkedIn', 'Guide', 'What a discovery call is, with a template and questions.'],
       ['Mastering discovery calls to close deals', 'https://www.gong.io/blog/deal-closing-discovery-call', 'Gong', 'Article', 'What top sellers do differently, from recorded call data.'],
       ['Discovery call questions that reveal real pain points', 'https://blog.hubspot.com/sales/discovery-call-questions', 'HubSpot', 'Guide', 'Which questions to ask and how to structure the call.'],
@@ -33,15 +36,16 @@ export const TRACKS: Track[] = [
       ['Discovery call guide', 'https://www.highspot.com/en-gb/blog/discovery-call/', 'Highspot', 'Guide', 'How to prepare, run and follow up.'],
     ] },
     { id: 'pricing', name: 'Pricing your work', short: 'Pricing', about: 'Hourly, per project or by value. Pick a model and charge enough to last.', x: 260, y: 540, items: [
+      ['How To Charge For Design: Value Based Pricing', 'https://www.youtube.com/watch?v=ivKnj9ffcmE', 'The Futur', 'Video', 'Chris Do on pricing the client, not the job.', '', true],
+      ['How to price design services', 'https://www.logodesignlove.com/how-to-price-design-services', 'Logo Design Love', 'Video', 'A Chris Do workshop on pricing logos and other design work.', '30 min'],
       ['How much to charge for a website', 'https://www.wix.com/partners/post/how-much-to-charge-for-a-website-as-a-freelance-web-designer', 'Wix Partners', 'Guide', 'Nine things to factor in before you quote.'],
       ['Freelance website designer: how much to charge', 'https://contra.com/blog/freelance-website-designer-how-much-to-charge-for-a-website', 'Contra', 'Guide', 'Pricing models and the confidence to use them.'],
       ['How much do web designers charge?', 'https://www.freshbooks.com/hub/estimates/how-much-do-web-designers-charge', 'FreshBooks', 'Guide', 'Hourly against flat fee, with typical ranges.'],
       ['How much to charge for freelance web design', 'https://wise.com/gb/blog/how-much-to-charge-for-freelance-web-design', 'Wise', 'Guide', 'How to calculate a rate from your own costs.'],
-      ['Web design pricing guide', 'https://elementor.com/blog/web-design-pricing-guide/', 'Elementor', 'Guide', 'Seven factors that should move your price.'],
       ['How to price web design projects', 'https://dev.to/brenohal/how-to-price-web-design-projects-a-practical-guide-for-freelancers-5e0f', 'DEV Community', 'Article', 'A freelancer’s practical view on pricing with confidence.'],
     ] },
     { id: 'contracts-and-onboarding', name: 'Contracts and onboarding', short: 'Contracts', about: 'Put the deal on paper and start every project the same calm way. Templates are a starting point, not legal advice.', x: 126, y: 462, items: [
-      ['Key elements of a contract for web designers', 'https://www.freshbooks.com/hub/business-management/free-contract-for-web-designers', 'FreshBooks', 'Guide', 'The ten sections every contract needs.'],
+      ['Key elements of a contract for web designers', 'https://www.freshbooks.com/hub/business-management/free-contract-for-web-designers', 'FreshBooks', 'Guide', 'The ten sections every contract needs.', '', true],
       ['Why you should use a web design contract', 'https://webdesign.tutsplus.com/web-design-contract--cms-107985a', 'Envato Tuts+', 'Guide', 'Fourteen items to include, and why each matters.'],
       ['Handle projects like a pro with client onboarding', 'https://webdesign.tutsplus.com/handle-design-projects-like-a-pro-with-a-client-onboarding-process--cms-107260a', 'Envato Tuts+', 'Guide', 'A six step onboarding process with a template.'],
       ['Freelance designer contract template', 'https://www.hellobonsai.com/a/freelance-design-contract-template', 'Bonsai', 'Template', 'A contract you can adapt for web or brand projects.'],
@@ -51,17 +55,19 @@ export const TRACKS: Track[] = [
       ['The essential elements of a freelance web design contract', 'https://contra.com/p/FP26EclQ-the-essential-elements-of-a-freelance-web-design-contract', 'Contra', 'Article', 'A working freelancer’s view of what to cover.'],
     ] },
     { id: 'first-customers', name: 'First customers', short: 'First customers', about: 'Nobody arrives on their own. You go and find the first ten by hand.', x: 276, y: 414, items: [
+      ['The latest Startup School talks', 'https://www.ycombinator.com/blog/startup-school-videos', 'Y Combinator', 'Video', 'The talks in one place, including how to get your first customers.', '', true],
       ['Your first 10 customers', 'https://stripe.com/atlas/guides/starting-sales', 'Stripe Atlas', 'Guide', 'How to find, approach and convert prospects one at a time.'],
       ['Get your first customer', 'https://innovationlabs.harvard.edu/how-to/get-your-first-customer', 'Harvard Innovation Labs', 'Guide', 'A four step process for a first B2B customer.'],
       ['The solopreneur’s guide to getting your first users', 'https://mercury.com/blog/the-solopreneurs-guide-to-getting-your-first-users', 'Mercury', 'Guide', 'Scrappy tactics for when you are building alone.'],
       ['How to get your first customer', 'https://blog.hubspot.com/sales/first-customer', 'HubSpot', 'Guide', 'Start with a customer profile, then your own network.'],
       ['How to get your first customers', 'https://seedlegals.com/ebooks/how-to-get-your-first-customers/', 'SeedLegals', 'Guide', 'Lessons collected from many founder interviews.'],
-      ['How to get your first 100 customers', 'https://www.inc.com/walter-chen/how-to-get-your-first-100-customers.html', 'Inc.', 'Article', 'Why unscalable effort is the point early on.'],
-      ['How to get your first startup customers', 'https://www.stoneandchalk.com.au/articles/how-to-get-your-first-startup-customers', 'Stone & Chalk', 'Article', 'A short, encouraging read for a slow start.'],
     ] },
   ] },
   { id: 'marketing', name: 'Marketing', color: '#8FA4FF', cx: 600, about: 'Get noticed by the right people and stay remembered.', stops: [
     { id: 'copywriting', name: 'Copywriting', short: 'Copywriting', about: 'The words on the page do most of the selling. Write them before you design.', x: 512, y: 710, items: [
+      ['Copywriting for Beginners and Pros', 'https://inventicity.com/copywriting-course-online/', 'Inventicity', 'Course', 'A free video series with worksheets and exercises.', '14 videos', true],
+      ['The Secrets of Copywriting: free 5 hour course', 'https://classcentral.com/course/youtube-the-secrets-of-copywriting-how-to-make-money-with-copy-and-marketing-free-5-hour-course-163676', 'Copy That, via Class Central', 'Course', 'A free YouTube course that starts from zero.', '5 hr'],
+      ['Basic Concepts and Techniques for Copywriting', 'https://alison.com/courses/basic-concepts-and-techniques-for-copywriting/content', 'Alison', 'Course', 'Free with ads, and it includes video.', '1.5 to 3 hr'],
       ['Writing copy for landing pages', 'https://stripe.com/atlas/guides/landing-page-copy', 'Stripe Atlas', 'Guide', 'Build the page around three elements your customer recognises.'],
       ['Landing page copywriting guide', 'https://unbounce.com/landing-page-copywriting/', 'Unbounce', 'Guide', 'Everything about writing for conversions, start to finish.'],
       ['Landing page copy', 'https://www.shopify.com/blog/landing-page-copy', 'Shopify', 'Guide', 'The essential elements, with real brand examples.'],
@@ -70,28 +76,33 @@ export const TRACKS: Track[] = [
       ['Landing page copywriting: a step by step guide', 'https://vwo.com/blog/landing-page-copywriting/', 'VWO', 'Guide', 'From clarifying value to removing hesitation.'],
       ['How to write a landing page that converts', 'https://www.activecampaign.com/blog/how-to-write-a-landing-page', 'ActiveCampaign', 'Guide', 'One offer, one reader, one promise.'],
       ['Copywriting for landing pages', 'https://www.leadpages.com/guide-to-landing-pages/copywriting-for-landing-pages', 'Leadpages', 'Guide', 'Headline formulas and how to sell the benefit.'],
-      ['7 landing page copywriting tips', 'https://www.semrush.com/blog/landing-page-copywriting/', 'Semrush', 'Article', 'Start from your value proposition.'],
     ] },
     { id: 'seo', name: 'SEO', short: 'SEO', about: 'Get found by people already searching for what you make.', x: 658, y: 658, items: [
+      ['SEO Course for Beginners', 'https://ahrefs.com/academy/seo-training-course', 'Ahrefs Academy', 'Course', 'Free with no signup. Keywords, on page, links and technical basics.', '2 hr, 14 lessons', true],
+      ['The Best of AhrefsTV', 'https://ahrefs.com/academy/ahrefs-youtube', 'Ahrefs Academy', 'Course', 'Their best SEO tutorials arranged as a course.', '5 hr 49 min, 28 lessons'],
+      ['Technical SEO Course', 'https://ahrefs.com/academy/technical-seo-course', 'Ahrefs Academy', 'Course', 'Keep a site healthy for search. Free, no enrolment.'],
       ['The Beginner’s Guide to SEO', 'https://ahrefs.com/seo', 'Ahrefs', 'Guide', 'Seven chapters that cover the basics properly.'],
       ['SEO Basics', 'https://ahrefs.com/seo/seo-basics', 'Ahrefs', 'Guide', 'The fundamentals in one readable chapter.'],
       ['Beginners’ guide to SEO: 8 steps to get started', 'https://www.shopify.com/blog/beginners-guide-to-seo', 'Shopify', 'Guide', 'A checklist you can work through in order.'],
       ['The Complete SEO Guide for Beginners', 'https://mangools.com/blog/learn-seo/', 'Mangools', 'Guide', 'Plain language chapters with a short test at the end.'],
       ['Complete beginner’s guide to SEO', 'https://yoast.com/complete-beginner-guide-to-seo/', 'Yoast', 'Guide', 'Their best basics articles gathered in one place.'],
-      ['The Beginners Guide to SEO', 'https://www.reliablesoft.net/seo-guide/', 'Reliablesoft', 'Guide', 'Nine steps, from keyword research to measuring results.'],
-      ['How to do SEO: a beginner’s guide', 'https://www.godaddy.com/resources/skills/how-to-do-seo', 'GoDaddy', 'Guide', 'Written for small businesses and entrepreneurs.'],
       ['How to start SEO as a beginner', 'https://www.semrush.com/blog/how-can-i-start-seo-as-a-beginner/', 'Semrush', 'Article', 'A short list of first moves.'],
     ] },
     { id: 'content-marketing', name: 'Content marketing', short: 'Content', about: 'Teach what you know in public and let the right people come to you.', x: 524, y: 584, items: [
+      ['Content Marketing Certification', 'https://academy.hubspot.com/courses/content-marketing', 'HubSpot Academy', 'Course', 'Free certification, from strategy to a long term content plan.', '8 hr 23 min, 54 videos', true],
+      ['Blogging for Business', 'https://ahrefs.com/academy/blogging-for-business', 'Ahrefs Academy', 'Course', 'How to grow a blog and turn readers into customers.', '4 hr 56 min, 40 lessons'],
+      ['Video Marketing Course', 'https://ahrefs.com/academy/video-marketing-course', 'Ahrefs Academy', 'Course', 'Using YouTube to attract and convert an audience.'],
+      ['Digital Marketing Course', 'https://ahrefs.com/academy/digital-marketing-course', 'Ahrefs Academy', 'Course', 'The fundamentals of online marketing in one free course.'],
       ['Content Marketing for Startups: A Beginner’s Guide', 'https://ahrefs.com/blog/content-marketing-for-startups', 'Ahrefs', 'Guide', 'A two part approach to content when you are starting out.'],
       ['The Definitive Guide to Content Marketing for Startups', 'https://www.semrush.com/blog/definitive-guide-to-content-marketing-for-startups', 'Semrush', 'Guide', 'Strategy, process and goals, with expert input.'],
       ['The Complete Guide to Content Marketing for Startups', 'https://www.digitalocean.com/resources/articles/content-marketing-for-startups', 'DigitalOcean', 'Guide', 'Eleven steps and five mistakes to avoid.'],
       ['Content marketing for startups', 'https://www.shopify.com/blog/content-marketing-for-startups', 'Shopify', 'Guide', 'Why to start early and what to aim for.'],
       ['Why your startup needs a content strategy', 'https://blog.hubspot.com/marketing/six-steps-to-acing-your-startups-content-strategy', 'HubSpot', 'Guide', 'How to build one that still works as you grow.'],
       ['Content marketing for startups: how to get started', 'https://www.impactplus.com/blog/content-marketing-for-startups/', 'IMPACT', 'Guide', 'What to do in month one, three, six and twelve.'],
-      ['A guide to content marketing for startups', 'https://www.stoneandchalk.com.au/articles/content-marketing-for-startups', 'Stone & Chalk', 'Article', 'A short primer if the topic is new to you.'],
     ] },
     { id: 'growing-on-x', name: 'Growing on X', short: 'Growing on X', about: 'Build an audience that knows what you do before you ever pitch them.', x: 650, y: 540, items: [
+      ['Social Media Marketing Certification', 'https://academy.hubspot.com/courses/social-media', 'HubSpot Academy', 'Course', 'Free certification on a social strategy that grows a business.', '5 hr 18 min, 38 videos', true],
+      ['Social Media Marketing II', 'https://academy.hubspot.com/courses/social_media_ii', 'HubSpot Academy', 'Course', 'Advanced tactics, including community led growth.', '3 hr 21 min, 20 videos'],
       ['How to Build an Audience on X as a Founder', 'https://startupik.com/how-to-build-an-audience-on-x-as-a-founder/', 'Startupik', 'Guide', 'Positioning, replies and what to measure.'],
       ['How to reach 1,000 followers on X from scratch', 'https://www.indiehackers.com/post/how-to-reach-1-000-followers-on-x-twitter-from-scratch-a-complete-2026-roadmap-04c6c210f2', 'Indie Hackers', 'Guide', 'A full roadmap instead of “just be consistent”.'],
       ['10 strategies to gain followers on X as a beginner', 'https://www.indiehackers.com/post/10-proven-strategies-to-gain-followers-fast-on-x-formerly-twitter-as-a-beginner-in-2026-05554a24f3', 'Indie Hackers', 'Guide', 'Profile, posting rhythm and replies.'],
@@ -103,33 +114,34 @@ export const TRACKS: Track[] = [
       ['Build a newsletter from scratch with X', 'https://www.beehiiv.com/blog/build-newsletter-scratch-x-twitter', 'beehiiv', 'Guide', 'Turning followers into subscribers you own.'],
     ] },
     { id: 'email-marketing', name: 'Email marketing', short: 'Email', about: 'The one audience no algorithm can take away from you.', x: 516, y: 462, items: [
+      ['Email Marketing Certification', 'https://academy.hubspot.com/courses/email-marketing', 'HubSpot Academy', 'Course', 'Free certification on strategy, segmentation, design and testing.', '3 hr 59 min, 31 videos', true],
       ['Email Marketing Made Easy For Beginners', 'https://www.udemy.com/course/email-marketing-made-easy-for-beginners/', 'Udemy', 'Course', 'A free course on the basics of effective campaigns.'],
       ['Free 6 day email marketing course', 'https://www.siteground.com/email-marketing-course', 'SiteGround', 'Course', 'One lesson a day, from basics to advanced techniques.'],
       ['Free email marketing courses on Trailhead', 'https://www.salesforce.com/eu/marketing/email/email-marketing-course/', 'Salesforce', 'Course', 'Interactive training modules, start to finish.'],
       ['Email marketing courses worth taking', 'https://mailchimp.com/resources/email-marketing-courses', 'Mailchimp', 'Article', 'A roundup that includes several free options.'],
     ] },
     { id: 'portfolio', name: 'Portfolio and brand', short: 'Portfolio', about: 'The site that sells you while you sleep. Fewer projects, better told.', x: 666, y: 414, items: [
-      ['Design portfolio examples and 6 proven tips', 'https://webflow.com/blog/design-portfolio-examples', 'Webflow Blog', 'Examples', 'Six techniques, then 25 portfolios to study.'],
+      ['Design portfolio examples and 6 proven tips', 'https://webflow.com/blog/design-portfolio-examples', 'Webflow Blog', 'Examples', 'Six techniques, then 25 portfolios to study.', '', true],
       ['10 web design portfolio examples', 'https://webflow.com/blog/web-design-portfolios', 'Webflow Blog', 'Examples', 'What a portfolio should include, shown by example.'],
       ['How to create a compelling web design portfolio', 'https://www.shopify.com/partners/blog/79179078-how-to-create-a-compelling-web-design-portfolio', 'Shopify Partners', 'Guide', 'What makes or breaks a portfolio for clients.'],
-      ['20 inspiring web design portfolios', 'https://www.godaddy.com/resources/skills/web-design-portfolios', 'GoDaddy', 'Examples', 'Freelancers and studios, with notes on why each works.'],
-      ['12 web design portfolio examples', 'https://www.wix.com/blog/web-design-portfolio-examples', 'Wix Blog', 'Examples', 'A closer look at layout and filtering choices.'],
       ['Elements of a great web design portfolio', 'https://webdesign.tutsplus.com/elements-of-a-great-web-design-portfolio--webdesign-5054a', 'Envato Tuts+', 'Guide', 'The parts good portfolios have in common.'],
-      ['Web design portfolio examples and best practices', 'https://elementor.com/blog/web-design-portfolio-examples/', 'Elementor', 'Guide', 'Five questions your portfolio has to answer.'],
     ] },
   ] },
   { id: 'web-design', name: 'Web design', color: '#3E8EFF', cx: 1000, about: 'Design and build sites that look sharp and convert.', stops: [
     { id: 'ui-foundations', name: 'UI foundations', short: 'UI foundations', about: 'Layout, hierarchy and the rules behind interfaces that feel right.', x: 912, y: 710, items: [
-      ['Laws of UX', 'https://lawsofux.com/', 'lawsofux.com', 'Guide', 'The psychology behind good interfaces, one short card per law.'],
+      ['Learn Figma for UI/UX Design', 'https://www.freecodecamp.org/news/learn-figma-for-ui-ux-design', 'freeCodeCamp', 'Course', 'A video course from Figma basics to high fidelity screens.', '6 hr', true],
       ['Learn UI design fundamentals in one hour', 'https://www.freecodecamp.org/news/learn-ui-design-fundamentals-with-this-free-one-hour-course/', 'freeCodeCamp', 'Course', 'A free one hour course taught by Gary Simon.'],
       ['Learn UI Design: free courses', 'https://webdesign.tutsplus.com/c/uxui/s/ui-design/t/courses', 'Envato Tuts+', 'Course', 'Free video courses on layout, colour, type and Figma components.'],
       ['Free UI design short course', 'https://careerfoundry.com/en/short-courses/become-a-ui-designer/', 'CareerFoundry', 'Course', 'Five short lessons by email, good for testing the waters.'],
+      ['UI Design with Figma: full tutorial', 'https://www.freecodecamp.org/news/ui-design-with-figma-tutorial', 'freeCodeCamp', 'Course', 'The whole tool, from a blank file to a finished design.'],
+      ['Intro to UI Design Fundamentals', 'https://scrimba.com/g/gdesign', 'Scrimba', 'Course', 'Gary Simon’s free interactive course.'],
+      ['Laws of UX', 'https://lawsofux.com/', 'lawsofux.com', 'Guide', 'The psychology behind good interfaces, one short card per law.'],
       ['7 free UI design courses', 'https://careerfoundry.com/en/blog/ui-design/free-ui-design-courses/', 'CareerFoundry', 'Article', 'A shortlist to pick from if you want more structure.'],
       ['Best UI design courses for 2026', 'https://scrimba.com/articles/best-ui-design-courses/', 'Scrimba', 'Article', 'Free and paid options compared, with the tradeoffs spelled out.'],
     ] },
     { id: 'type-and-colour', name: 'Type and colour', short: 'Type and colour', about: 'Most of a design is text and colour. Get these two right first.', x: 1058, y: 677, items: [
+      ['Typography in ten minutes', 'https://practicaltypography.com/typography-in-ten-minutes.html', 'Matthew Butterick', 'Guide', 'The handful of rules that fix most text.', '', true],
       ['Practical Typography', 'https://practicaltypography.com/', 'Matthew Butterick', 'Guide', 'A complete typography book you can read free online.'],
-      ['Typography in ten minutes', 'https://practicaltypography.com/typography-in-ten-minutes.html', 'Matthew Butterick', 'Guide', 'The handful of rules that fix most text.'],
       ['Designing for readability: a guide to web typography', 'https://www.toptal.com/designers/typography/web-typography-infographic', 'Toptal', 'Guide', 'How to choose and set type for screens.'],
       ['A quick guide to web typography for developers', 'https://www.storybench.org/a-quick-guide-to-web-typography-for-developers/', 'Storybench', 'Guide', 'Each type setting matched to the CSS that controls it.'],
       ['The go to UI colour guide', 'https://www.toptal.com/designers/ui/ui-color-guide', 'Toptal', 'Guide', 'Building a palette that holds up in a real interface.'],
@@ -138,24 +150,32 @@ export const TRACKS: Track[] = [
       ['Colour in UX design', 'https://ixdf.org/literature/topics/color-psychology', 'Interaction Design Foundation', 'Guide', 'Colour as a working tool for hierarchy and contrast.'],
     ] },
     { id: 'css-and-layout', name: 'CSS and layout', short: 'CSS layout', about: 'Enough code to know why a layout breaks, and how to fix it.', x: 924, y: 622, items: [
+      ['Learn HTML & CSS: full course for beginners', 'https://www.youtube.com/watch?v=a_iQb1lnAEQ', 'freeCodeCamp', 'Video', 'Build projects and solve coding challenges as you go.', '5 hr 21 min', true],
       ['Learn CSS', 'https://web.dev/learn/css/welcome', 'web.dev', 'Course', 'Google’s free CSS course, updated with modern features.'],
       ['All web.dev courses', 'https://web.dev/learn', 'web.dev', 'Course', 'Free courses on HTML, accessibility, performance and more.'],
+      ['Learn CSS', 'https://www.codecademy.com/learn/learn-css-3', 'Codecademy', 'Course', 'Interactive lessons you type along with in the browser.'],
+      ['Web Development with HTML & CSS', 'https://www.freecodecamp.org/news/learn-web-development-with-this-free-20-hour-course/', 'freeCodeCamp', 'Course', 'From the first tag to a deployed site with several pages.', '20 hr'],
+      ['HTML and CSS from scratch', 'https://www.freecodecamp.org/news/html-css-11-hour-course', 'freeCodeCamp', 'Course', 'John Smilga’s project based course.', '11 hr 30 min'],
+      ['Full CSS course, with flexbox and grid', 'https://www.freecodecamp.org/news/full-css-course-flexbox-grid/', 'freeCodeCamp', 'Course', 'CSS in 83 short parts.', '1 hr 30 min'],
       ['Flexbox, from Learn CSS', 'https://web.dev/learn/css/flexbox', 'web.dev', 'Docs', 'The flexbox module on its own, with live demos.'],
       ['An Interactive Guide to Flexbox', 'https://www.joshwcomeau.com/css/interactive-guide-to-flexbox/', 'Josh W. Comeau', 'Guide', 'Drag the sliders and watch flexbox make sense.'],
       ['An Interactive Guide to CSS Grid', 'https://www.joshwcomeau.com/css/interactive-guide-to-grid/', 'Josh W. Comeau', 'Guide', 'The same hands on treatment for grid.'],
       ['A Complete Guide to Flexbox', 'https://css-tricks.com/snippets/css/a-guide-to-flexbox/', 'CSS-Tricks', 'Guide', 'The reference page many people keep open while they work.'],
       ['Flexbox', 'https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/CSS_layout/Flexbox', 'MDN', 'Docs', 'The official walkthrough, with exercises.'],
-      ['Learn CSS', 'https://www.codecademy.com/learn/learn-css-3', 'Codecademy', 'Course', 'Interactive lessons you type along with in the browser.'],
       ['CSS grid guide', 'https://blog.logrocket.com/css-grid-guide', 'LogRocket', 'Guide', 'When to reach for grid instead of flexbox, with examples.'],
     ] },
     { id: 'accessibility', name: 'Accessibility', short: 'Accessibility', about: 'Sites that work for everyone, including on a keyboard and a screen reader.', x: 1050, y: 596, items: [
-      ['Digital Accessibility Foundations', 'https://www.w3.org/WAI/courses/foundations-course/', 'W3C WAI', 'Course', 'The free course from the people who write the standards.'],
+      ['Digital Accessibility Foundations', 'https://www.w3.org/WAI/courses/foundations-course/', 'W3C WAI', 'Course', 'The free course from the people who write the standards.', '', true],
       ['Web Accessibility', 'https://www.udacity.com/course/web-accessibility--ud891', 'Udacity', 'Course', 'Hands on: screen readers, semantic HTML and ARIA.'],
       ['Make your web content accessible', 'https://openclassrooms.com/en/courses/6663451-make-your-web-content-accessible', 'OpenClassrooms', 'Course', 'Six hours on spotting and removing barriers.'],
       ['Digital accessibility courses overview', 'https://www.w3.org/WAI/courses', 'W3C WAI', 'Guide', 'Where to go next once the basics are in place.'],
     ] },
     { id: 'webflow', name: 'Webflow', short: 'Webflow', about: 'Build production sites visually, then structure them so a team can maintain them.', x: 916, y: 537, items: [
+      ['Webflow 101', 'https://university.webflow.com/courses/webflow-101', 'Webflow University', 'Course', 'Build a full landing page step by step while you learn the fundamentals.', '', true],
       ['Webflow University', 'https://university.webflow.com/', 'Webflow', 'Course', 'Free official lessons, from a first site to CMS and interactions.'],
+      ['Webflow 101 crash course', 'https://university.webflow.com/courses/webflow-101-crash-course', 'Webflow University', 'Course', 'Short lessons on the box model, HTML, CSS and the Designer.'],
+      ['All Webflow University courses', 'https://university.webflow.com/courses', 'Webflow University', 'Course', 'Every free official course, including accessibility.'],
+      ['Webflow for Beginners: full tutorial', 'https://webdesign.tutsplus.com/webflow-for-beginners-full-webflow-tutorial--ytc-19c', 'Envato Tuts+', 'Course', 'A free video course from the basics to launching a first site.'],
       ['Client-First', 'https://finsweet.com/client-first', 'Finsweet', 'Guide', 'The class naming system many Webflow agencies build with.'],
       ['Client-First docs: getting started', 'https://finsweet.com/client-first/docs/intro', 'Finsweet', 'Docs', 'Read this page first if you are deciding whether to adopt it.'],
       ['Client-First Cloneable', 'https://webflow.com/made-in-webflow/website/client-first-cloneable', 'Made in Webflow', 'Cloneable', 'The official starter project, ready to clone.'],
@@ -165,23 +185,29 @@ export const TRACKS: Track[] = [
       ['Learning resources for Webflow for Classroom', 'https://webflow.com/blog/webflow-classroom-resources', 'Webflow Blog', 'Article', 'A curated set of lessons Webflow suggests for students.'],
     ] },
     { id: 'framer', name: 'Framer', short: 'Framer', about: 'Design and publish on one canvas. Fast for landing pages and templates.', x: 1066, y: 508, items: [
+      ['Framer Fundamentals', 'https://framer.com/academy/courses/fundamentals', 'Framer Academy', 'Course', 'The official free course for designers coming from Figma.', '', true],
       ['Framer Academy', 'https://www.framer.com/academy/courses', 'Framer', 'Course', 'The free official courses, kept in step with the product.'],
       ['Complete beginner friendly Framer course', 'https://designcode.io/framer-web-design-intro', 'DesignCode', 'Course', 'A free four hour course that goes from Figma to a live site.'],
       ['Framer crash course', 'https://www.framer.com/marketplace/tutorials/framer-crash-course', 'Framer Marketplace', 'Course', 'Build one website from scratch, start to finish.'],
+      ['Framer Navigator', 'https://framer.university', 'Framer University', 'Course', 'Learn the fundamentals of Framer for free.'],
       ['Academy lesson: shared transitions', 'https://framer.com/learn/shared-transitions', 'Framer', 'Docs', 'One focused lesson on a signature Framer effect.'],
       ['Where to learn Framer in 2026', 'https://framerwebsites.com/blog/framer-course-guide', 'Framer Websites', 'Article', 'A comparison of the free and paid Framer courses.'],
     ] },
     { id: 'motion-and-gsap', name: 'Motion and GSAP', short: 'Motion', about: 'Scroll driven animation that feels smooth and means something.', x: 908, y: 453, items: [
+      ['GSAP learning center', 'https://gsap.com/community/learning', 'GSAP', 'Video', 'Official video tutorials, including Learn GSAP in 23 Minutes.', '', true],
+      ['GSAP learning resources', 'https://gsap.com/resources/', 'GSAP', 'Course', 'Official list of courses and walkthroughs, several free.'],
+      ['Getting Started with GSAP', 'https://vimeo.com/371944028', 'GSAP', 'Video', 'The official fast start: load it and write a first animation.'],
+      ['Animate Anything with GSAP: complete course', 'https://classcentral.com/classroom/youtube-animate-anything-with-gsap-complete-gsap-course-295922', 'Sheryians, via Class Central', 'Course', 'Animation, ScrollTrigger, SVG and several projects.', '10 videos'],
+      ['GSAP 3 crash course', 'https://classcentral.com/course/youtube-gsap-3-0-crash-course-javascript-animation-library-153840', 'Class Central', 'Video', 'Turns a design into a working browser animation.', '23 min'],
       ['ScrollTrigger docs', 'https://gsap.com/docs/v3/Plugins/ScrollTrigger/', 'GSAP', 'Docs', 'The reference for every ScrollTrigger option.'],
       ['Get started with ScrollTrigger', 'https://gsap.com/community/st-get-started/', 'GSAP', 'Guide', 'Install it, register it, run a first animation.'],
-      ['GSAP learning resources', 'https://gsap.com/resources/', 'GSAP', 'Course', 'Official list of courses and walkthroughs, several free.'],
       ['GSAP scroll plugins', 'https://gsap.com/scroll/', 'GSAP', 'Docs', 'What ScrollTrigger and ScrollSmoother each do.'],
       ['Mastering GSAP ScrollTrigger: a practical guide', 'https://dev.to/vishwark/mastering-gsap-scrolltrigger-a-complete-practical-guide-5bi3', 'DEV Community', 'Guide', 'Pinning, scrubbing and timelines with short examples.'],
       ['How to use ScrollTrigger in React', 'https://blog.logrocket.com/how-to-use-the-gsap-scrolltrigger-plugin-in-react/', 'LogRocket', 'Guide', 'Builds a landing page with scroll animation in React.'],
       ['Intro to scrolling animations', 'https://www.nobledesktop.com/learn/javascript/greensock-intro-to-scrolling-animations-scrolltrigger', 'Noble Desktop', 'Guide', 'A step by step exercise you can follow along with.'],
     ] },
     { id: 'ai-images', name: 'AI images', short: 'AI images', about: 'Direct an image model the way you would brief a photographer.', x: 1054, y: 427, items: [
-      ['Prompt Basics', 'https://docs.midjourney.com/docs/prompts', 'Midjourney Docs', 'Docs', 'The official starting point for writing image prompts.'],
+      ['Prompt Basics', 'https://docs.midjourney.com/docs/prompts', 'Midjourney Docs', 'Docs', 'The official starting point for writing image prompts.', '', true],
       ['How to Use Midjourney', 'https://www.datacamp.com/tutorial/how-to-use-midjourney-a-comprehensive-guide-to-ai-generated-artwork-creation', 'DataCamp', 'Guide', 'Setup, first prompts and how to spend less while learning.'],
       ['From idea to image: a practical prompting guide', 'https://dev.to/mike_anderson_d01f52129fb/from-idea-to-image-a-practical-midjourney-prompting-guide-1pad', 'DEV Community', 'Guide', 'Treat the prompt as a creative brief, not a keyword list.'],
       ['How to write Midjourney prompts', 'https://dev.to/jackyxbb/how-to-write-midjourney-prompts-3icc', 'DEV Community', 'Guide', 'Prompt structure and what each parameter changes.'],
@@ -189,7 +215,7 @@ export const TRACKS: Track[] = [
       ['How to write effective Midjourney prompts', 'https://www.ionos.com/digitalguide/websites/website-creation/midjourney-prompts/', 'IONOS', 'Guide', 'Subject, setting, mood, light and style, one at a time.'],
     ] },
     { id: 'ai-in-figma', name: 'AI in Figma', short: 'AI in Figma', about: 'Where AI helps inside the design tool you already use, and where it does not.', x: 922, y: 380, items: [
-      ['Working with AI in Figma', 'https://help.figma.com/hc/en-us/articles/41159774633879', 'Figma Help', 'Docs', 'Figma’s own collection on designing alongside AI.'],
+      ['Working with AI in Figma', 'https://help.figma.com/hc/en-us/articles/41159774633879', 'Figma Help', 'Docs', 'Figma’s own collection on designing alongside AI.', '', true],
       ['About Figma AI', 'https://help.figma.com/hc/en-us/articles/23870272542231', 'Figma Help', 'Docs', 'Every AI feature, what it does and who can use it.'],
       ['Figma AI: frequently asked questions', 'https://help.figma.com/hc/en-us/articles/24919293730327', 'Figma Help', 'Docs', 'Plans, access and why a feature may be missing.'],
       ['AI in design', 'https://www.figma.com/resource-library/ai-in-design/', 'Figma', 'Guide', 'How AI is changing the designer’s role and workflow.'],
@@ -200,7 +226,7 @@ export const TRACKS: Track[] = [
   ] },
   { id: 'saas', name: 'Building a SaaS', color: '#63E0D2', cx: 1390, about: 'Go from an idea to a product people pay for.', stops: [
     { id: 'startup-ideas', name: 'Startup ideas', short: 'Startup ideas', about: 'Good ideas come from problems you notice, not from brainstorming.', x: 1302, y: 710, items: [
-      ['Startup School', 'https://www.startupschool.org/', 'Y Combinator', 'Course', 'The free online course and community for founders.'],
+      ['Startup School', 'https://www.startupschool.org/', 'Y Combinator', 'Course', 'The free online course and community for founders.', '', true],
       ['How to Get Startup Ideas', 'https://paulgraham.com/startupideas.html', 'Paul Graham', 'Article', 'The essay most founders get sent first.'],
       ['Ideas for Startups', 'https://paulgraham.com/ideas.html', 'Paul Graham', 'Article', 'Where good ideas come from, from an early talk.'],
       ['Organic Startup Ideas', 'https://paulgraham.com/organic.html', 'Paul Graham', 'Article', 'Why the best ideas grow out of your own life.'],
@@ -210,14 +236,17 @@ export const TRACKS: Track[] = [
       ['Notes on how to get and evaluate startup ideas', 'https://www.mit.edu/~edchen93/posts/how-to-get-and-evaluate-startup-ideas/', 'Ed Chen', 'Article', 'A written summary of a Startup School talk.'],
     ] },
     { id: 'building-an-mvp', name: 'Building an MVP', short: 'Building an MVP', about: 'The smallest thing you can ship that teaches you something true.', x: 1448, y: 658, items: [
+      ['How to Build an MVP, with Michael Seibel', 'https://ycombinator.com/library/Io-how-to-build-an-mvp', 'Y Combinator', 'Video', 'Ship something simple, then learn from real users.', '17 min', true],
       ['The complete guide to building MVPs', 'https://www.mindtheproduct.com/the-complete-guide-to-building-mvps/', 'Mind the Product', 'Guide', 'A four step approach, with the thinking behind it.'],
       ['How to build a minimum viable product', 'https://www.digitalocean.com/resources/articles/minimum-viable-product', 'DigitalOcean', 'Guide', 'What an MVP is and how to refine toward fit.'],
       ['A guide to MVPs for startups', 'https://amplitude.com/explore/growth/guide-minimum-viable-product-startups', 'Amplitude', 'Guide', 'From value proposition to reading user feedback.'],
       ['Full guide on how to build an MVP', 'https://railsware.com/blog/build-mvp/', 'Railsware', 'Guide', 'Several MVP types, including selling before building.'],
       ['How to build an MVP: a step by step guide', 'https://www.uptech.team/blog/build-an-mvp', 'Uptech', 'Guide', 'A practical playbook from a product studio.'],
-      ['How to build a minimum viable product', 'https://www.upwork.com/resources/build-minimum-viable-product', 'Upwork', 'Guide', 'Key steps, from research to scaling.'],
     ] },
     { id: 'prompting', name: 'Prompting', short: 'Prompting', about: 'Clear instructions get better output. This is the skill under every AI tool.', x: 1314, y: 584, items: [
+      ['Anthropic Academy', 'https://www.anthropic.com/learn', 'Anthropic', 'Course', 'Free courses with certificates, starting with AI Fluency.', '', true],
+      ['Anthropic courses on Skilljar', 'https://anthropic.skilljar.com/', 'Anthropic', 'Course', 'Claude 101, AI Fluency and more.'],
+      ['Get Started with Prompt Engineering for Claude', 'https://www.futurelearn.com/courses/fundamentals-of-prompt-engineering-with-claude', 'FutureLearn', 'Course', 'The foundations of prompting, step by step.'],
       ['Prompt Engineering Guide', 'https://www.promptingguide.ai/', 'DAIR.AI', 'Guide', 'The most complete free guide, from basics to advanced techniques.'],
       ['Prompt Engineering Guide on GitHub', 'https://github.com/dair-ai/prompt-engineering-guide', 'DAIR.AI', 'Guide', 'The same guide as a repo, with papers, lectures and notebooks.'],
       ['Prompt engineering: overview and guide', 'https://cloud.google.com/discover/what-is-prompt-engineering', 'Google Cloud', 'Guide', 'A plain explanation with practical tips.'],
@@ -228,6 +257,9 @@ export const TRACKS: Track[] = [
       ['Prompt Design and Engineering', 'https://arxiv.org/html/2401.14423v1', 'arXiv', 'Article', 'A readable paper that lays out the core ideas.'],
     ] },
     { id: 'building-with-ai', name: 'Building with AI', short: 'Building with AI', about: 'Describe the product, let AI write the code, and stay in charge of quality.', x: 1440, y: 540, items: [
+      ['Vibe Coding 101 with Replit', 'https://www.deeplearning.ai/short-courses/vibe-coding-101-with-replit/', 'DeepLearning.AI', 'Course', 'Build and deploy two apps with an AI coding agent.', '1 hr 34 min, 7 videos', true],
+      ['Vibe Coding with Replit', 'https://www.datacamp.com/courses/vibe-coding-with-replit', 'DataCamp', 'Course', 'A free course that goes from idea to prototype.', '2 hr'],
+      ['10 free Anthropic courses on Coursera', 'https://blog.coursera.org/10-free-anthropic-ai-courses-launch-today-on-coursera-with-more-coming-each-month-to-help-learners-stay-current/', 'Coursera', 'Course', 'Includes Claude Code 101 for getting started with coding agents.'],
       ['Vibe coding: the complete developer’s guide', 'https://www.sitepoint.com/vibe-coding-complete-developers-guide/', 'SitePoint', 'Guide', 'Tools compared, setup steps and a full workflow.'],
       ['A non engineer’s guide to Claude Code, Cursor and Git', 'https://iamjohnellison.substack.com/p/getting-started-with-ai-powered-development', 'John Ellison', 'Guide', 'Thirty minutes from nothing installed to a first build.'],
       ['Vibe coding guide for beginners', 'https://www.datacamp.com/blog/vibe-coding-guide-for-beginners', 'DataCamp', 'Guide', 'The basic workflow and the mistakes to avoid.'],
@@ -237,6 +269,7 @@ export const TRACKS: Track[] = [
       ['How to get started with vibe coding', 'https://www.tomsguide.com/ai/how-to-get-started-with-vibe-coding-5-simple-tips-for-beginners', 'Tom’s Guide', 'Article', 'Five simple tips if you have never tried it.'],
     ] },
     { id: 'saas-pricing', name: 'SaaS pricing', short: 'SaaS pricing', about: 'Charge from day one, then keep adjusting as you learn what people value.', x: 1306, y: 462, items: [
+      ['Startup Pricing 101, with Kevin Hale', 'https://ycombinator.com/library/6h-startup-pricing-101', 'Y Combinator', 'Video', 'The pricing thermometer and the mistakes founders repeat.', '20 min', true],
       ['The Complete Guide to SaaS Pricing Strategy', 'https://www.tomtunguz.com/pricing-guide/', 'Tomasz Tunguz', 'Guide', 'Three proven strategies and the mistakes startups make.'],
       ['How pricing strategy shapes your business model', 'https://www.intercom.com/en/blog/pricing-strategy-business-model', 'Intercom', 'Article', 'Your price decides your customers and your sales process.'],
       ['The Price Is Right', 'https://a16z.com/the-price-is-right-and-for-early-stage-saas-companies-it-needs-to-be/', 'a16z', 'Article', 'Why pricing is the moment of truth for a first product.'],
@@ -247,15 +280,22 @@ export const TRACKS: Track[] = [
       ['SaaS pricing models and strategies', 'https://www.zuora.com/billing-topics/pricing-model', 'Zuora', 'Guide', 'A reference of the main models with common questions.'],
     ] },
     { id: 'fundraising', name: 'Fundraising', short: 'Fundraising', about: 'How seed rounds work, so the terms never surprise you.', x: 1456, y: 414, items: [
-      ['A Guide to Seed Fundraising', 'https://www.ycombinator.com/blog/how-to-raise-a-seed-round/', 'Y Combinator', 'Guide', 'The basics most founders need, in one page.'],
+      ['A Guide to Seed Fundraising', 'https://www.ycombinator.com/blog/how-to-raise-a-seed-round/', 'Y Combinator', 'Guide', 'The basics most founders need, in one page.', '', true],
       ['How to raise a seed round', 'https://stripe.com/resources/more/how-to-raise-a-seed-round', 'Stripe', 'Guide', 'Instruments, timelines and what comes after.'],
       ['How to raise seed money for your startup', 'https://stripe.com/resources/more/how-to-raise-seed-money-for-your-startup-best-practices-for-different-funding-sources', 'Stripe', 'Guide', 'Choosing between funding sources.'],
       ['What is seed funding?', 'https://carta.com/learn/startups/fundraising/seed-funding/', 'Carta', 'Guide', 'Round types and terms, with a free video series.'],
       ['How to raise seed funding', 'https://www.crv.com/content/seed-funding', 'CRV', 'Guide', 'How much to raise, when, and from whom.'],
       ['How well do you understand seed stage financing?', 'https://techcrunch.com/2021/07/19/founders-how-well-do-you-really-understand-seed-stage-financing/', 'TechCrunch', 'Article', 'A founder explains the parts of a round.'],
       ['A guide to raising seed funding', 'https://www.failory.com/blog/seed-funding', 'Failory', 'Guide', 'A step by step walk through the process.'],
+      ['Aaron Harris on fundraising and meeting investors', 'https://www.ycombinator.com/blog/aaron-harris-on-fundraising-and-meeting-with-investors', 'Y Combinator', 'Article', 'A podcast episode with a full transcript.'],
+      ['Fundraising advice for YC companies', 'https://blog.ycombinator.com/fundraising-advice-for-yc-companies', 'Y Combinator', 'Article', 'How much of the company to sell and how much to raise.'],
     ] },
   ] },
 ];
 export const STOPS = TRACKS.flatMap(t => t.stops.map((s, i) => ({ ...s, track: t, n: i + 1 })));
-export const TOTAL = STOPS.reduce((n, s) => n + s.items.length, 0);
+export const ALL = STOPS.flatMap(s => s.items);
+export const TOTAL = ALL.length;
+/** Courses and videos, as opposed to things you read. */
+export const LESSONS = ALL.filter(r => r[3] === 'Course' || r[3] === 'Video').length;
+/** Hours of video, counted only from lengths the sources state themselves, so the real figure is higher. */
+export const HOURS = Math.floor(ALL.reduce((h, r) => { const m = /^(?:(\d+) hr)?\s*(?:(\d+) min)?(?:,|$)/.exec(r[5] || ''); return h + (m && (m[1] || m[2]) ? +(m[1] || 0) + +(m[2] || 0) / 60 : 0); }, 0));
