@@ -1,9 +1,9 @@
 # How to win in 2027
 
 A free library of courses, videos, guides, remote job boards and places to meet founders, for designers and founders.
-The look is light and typographic: grey paper, one grotesk (Host Grotesk), one blue. Home is a headline and a list of problems; every list opens as a full blue sheet.
-The earlier night sky map version is kept in git under the tag `night-map-version`.
-Tracks: sales, marketing, web design, building a SaaS. 27 skills, 317 free resources, of which 57 are courses and 102 are videos (124+ hours, counted only where a course states its own length).
+The look is white and blue with one grotesk (Host Grotesk). Home is a landing page: the headline with the estimate, a turning stack of course cards, a list of problems and the contents. Every list opens as a screen with a blue header and dark text on white.
+Earlier versions (night sky map, then the all blue sheets) are in the git history.
+Tracks: sales, marketing, web design, building a SaaS. 27 skills, 424 free resources, of which 127 are courses and 133 are videos (hours are counted only where a course states its own length). Only full courses count toward the dollar estimate; catalogue pages that list courses do not.
 
 Every skill has one top pick, shown first with a handwritten "start with this". To change it, move the `true` at the end of a row in `src/data.ts`.
 The note beside the photo is `NOTE` in `src/config.ts`; the photo is `src/assets/ahmad.jpg`.

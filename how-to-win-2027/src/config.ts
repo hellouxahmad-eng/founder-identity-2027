@@ -16,5 +16,5 @@ export const CONFIG = {
   PAID_AVG: 137,
   PAID_SOURCE: 'https://podia.com/articles/how-much-should-you-charge-for-your-online-course',
   /** The short note beside your photo. It is written in your voice, so change it to your own words. */
-  NOTE: 'Free courses for designers and founders, collected in one place so you do not have to hunt for them. Start at the bottom star of a track and work your way up.',
+  NOTE: 'Free courses for designers and founders, collected in one place so you do not have to hunt for them. Pick the problem you have, start with the first lesson and work down the list.',
 };

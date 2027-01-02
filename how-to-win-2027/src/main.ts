@@ -5,7 +5,7 @@ import { GOALS } from './goals';
 import { EXTRA } from './extra';
 import ahmad from './assets/ahmad.jpg';
 
-/* One calm page of type, then a flood of blue with a list in it. `view` is '' for home, or the id of a section, a problem or a skill. */
+/* A landing page that sells the library, then white list screens under a blue header. `view` is '' for home, or the id of a section, a problem or a skill. */
 type S = { view: string; trk: string; q: string; done: Set<string> };
 const KEY = 'how-to-win-2027';
 const load = (): string[] => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { return []; } };
@@ -40,10 +40,11 @@ const row = (i: any[], n: number, tag = '', pick = false) => `<li class="r${S.do
   <div><a class="rt" href="${esc(i[1])}" ${ext}>${esc(i[0])}</a><p class="rn">${esc(i[4])}</p><p class="rm">${pick && i[6] ? '<b>Start here</b>' : ''}<span class="kind">${i[3]}</span>${i[5] ? `<span>${esc(i[5])}</span>` : ''}<span>${esc(i[2])}</span>${i[7] ? `<span class="was">Used to cost <s>${money(i[7])}</s></span>` : ''}${tag}</p></div>
   <div class="ra"><a class="pill" href="${esc(i[1])}" ${ext} tabindex="-1" aria-hidden="true">${CTA[i[3]] || 'Open free'}</a><label class="ck"><input type="checkbox" data-url="${esc(i[1])}" ${S.done.has(i[1]) ? 'checked' : ''} aria-label="Mark ${esc(i[0])} as done"><span>Done</span></label></div></li>`;
 const plain = (i: string[], n: number) => `<li class="r"><span class="no">${n}.</span><div><a class="rt" href="${esc(i[1])}" ${ext}>${esc(i[0])}</a><p class="rn">${esc(i[4])}</p><p class="rm"><span class="kind">${esc(i[3])}</span><span>${esc(i[2])}</span></p></div><div class="ra"><a class="pill" href="${esc(i[1])}" ${ext} tabindex="-1" aria-hidden="true">Open</a></div></li>`;
+const goalItems = (g: { skills: string[] }) => g.skills.map(id => byId(id)!).flatMap(st => st.items.filter(i => i[6] || isCourse(i) || isVideo(i)).slice(0, 5).map(i => ({ i, st })));
 const doneIn = (items: any[]) => items.filter(i => S.done.has(i[1])).length;
 const haul = () => `<p class="haul">Claimed so far <b>${money(claimed())}</b> of ${money(VALUE)}</p>`;
 
-/* ---------- the blue sheet ---------- */
+/* ---------- a list screen: everything up to the first </h2> sits in the blue header, the rest on white ---------- */
 function sheet(): string {
   const v = S.view, q = S.q.trim().toLowerCase(), s = byId(v), g = GOALS.find(x => x.id === v), x = EXTRA[v];
   if (q) {
@@ -51,7 +52,7 @@ function sheet(): string {
     return `<p class="lead">Search</p><h2>${hits.length} ${hits.length === 1 ? 'result' : 'results'} for \u201C${esc(S.q.trim())}\u201D</h2>${hits.length ? `<ol class="rows">${hits.slice(0, 80).map((h, k) => row(h.i, k + 1, tagFor(h.st))).join('')}</ol>` : '<p class="lead">Nothing matches. Try a tool such as Webflow, or a topic such as pricing.</p>'}`;
   }
   if (g) {   // a problem someone arrived with: the first lessons that fix it, in order
-    const sk = g.skills.map(id => byId(id)!), its = sk.flatMap(st => st.items.filter(i => i[6] || isCourse(i) || isVideo(i)).slice(0, 4).map(i => ({ i, st })));
+    const sk = g.skills.map(id => byId(id)!), its = goalItems(g);
     return `<p class="lead">Fix this. ${esc(g.who)}.</p><h2>\u201C${esc(g.pain)}\u201D</h2><p class="lead">${esc(g.about)} ${its.length} free lessons, in order. ${doneIn(its.map(y => y.i))} done.</p>
       <ol class="rows">${its.map((y, k) => row(y.i, k + 1, tagFor(y.st), true)).join('')}</ol>
       <p class="lead more">Go deeper. Open a full skill.</p><ol class="big two">${sk.map((st, k) => `<li><button data-go="${st.id}"><span class="no">${k + 1}.</span>${esc(st.name)}</button></li>`).join('')}</ol>`;
@@ -84,36 +85,58 @@ function render(flood = false) {
   document.querySelectorAll<HTMLElement>('.nav [data-go]').forEach(b => { const on = !S.q && b.dataset.go === S.view; b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
   $('.claim').innerHTML = claimed() ? `Claimed so far ${money(claimed())} of ${money(VALUE)}` : '';
   if (!open) { el.innerHTML = ''; return; }
-  el.innerHTML = `<button class="back" ${S.q ? 'data-clear' : `data-go="${parent(S.view)}"`}>${S.q ? 'Clear search' : byId(S.view) ? 'Back to skills' : 'Back'}</button><div class="in">${sheet()}</div>`;
+  const html = sheet(), cut = html.indexOf('</h2>') + 5;
+  el.innerHTML = `<div class="hd"><button class="back" ${S.q ? 'data-clear' : `data-go="${parent(S.view)}"`}>${S.q ? 'Clear search' : byId(S.view) ? 'Back to skills' : 'Back'}</button>${html.slice(0, cut)}</div><div class="in">${html.slice(cut)}</div>`;
   if ((flood || !wasOpen) && !still()) { el.classList.remove('flood'); void el.offsetWidth; el.classList.add('flood'); }
 }
 function go(id: string | null, push = true) {
   const was = S.view; S.view = valid(id) ? id! : ''; S.trk = 'all';
   if (S.q) { S.q = ''; $<HTMLInputElement>('.find input').value = ''; }
   if (push) history.replaceState(null, '', S.view ? '#' + S.view : location.pathname + location.search);
-  render(!!S.view && was !== S.view && !was); $('.sheet').scrollTop = 0; if (!S.view) scrollTo(0, 0);
+  render(!!S.view && was !== S.view && !was); $('.sheet').scrollTop = 0; if (S.view) hello();
 }
 
 /* ---------- page ---------- */
-$('#app').innerHTML = `<header class="head"><h1>How to <u>win</u> in 2027. <s>${money(VALUE)}</s> of courses, yours for <b>$0.</b></h1><button class="cta" data-go="courses">Grab the courses</button></header>
-  <main class="home"><p class="ask">What are you stuck on?</p><ol class="big two">${PAINS.map(([id, text], k) => `<li><button data-go="${id}"><span class="no">${k + 1}.</span>${esc(text)}</button></li>`).join('')}</ol></main>
+const deck = (() => { const seen = new Set<string>(), out: any[][] = []; for (const i of ALL) if (isCourse(i) && /hr/.test(i[5] || '') && !seen.has(i[2])) { seen.add(i[2]); out.push(i); } return out.slice(0, 6); })();
+const makers = (() => { const n = new Map<string, number>(); ALL.filter(isCourse).forEach(i => n.set(i[2], (n.get(i[2]) || 0) + 1)); return [...n].sort((x, y) => y[1] - x[1]).slice(0, 14).map(x => x[0]); })();
+const painCount = (id: string) => { const g = GOALS.find(x => x.id === id); return g ? `${goalItems(g).length} lessons` : `${EXTRA[id].items.length} places`; };
+const TILES: [id: string, label: string, n: number, text: string][] = [['courses', 'Free courses', COURSES, 'Full courses with lessons in order.'], ['videos', 'Free videos', VIDEOS, 'Talks and lessons for one sitting.'], ['guides', 'Guides', READS, 'Read, copy, reuse.'], ['skills', 'Skills', STOPS.length, 'Each starts with the best course.'], ['jobs', 'Job places', EXTRA.jobs.items.length, 'Where remote work is posted.'], ['founders', 'Founder places', EXTRA.founders.items.length, 'Where founders hang out.']];
+$('#app').innerHTML = `<header class="bar"><a class="brand" href="./">How to win in 2027</a><p class="side"><span class="claim"></span><a href="${shareURL()}" ${ext}>Share on X</a><a href="${CONFIG.X_PROFILE}" ${ext}>by ${CONFIG.CREATOR_SHORT_NAME}</a></p></header>
+  <main class="home">
+    <section class="hero"><div class="say1"><p class="eyebrow">Free for designers and founders. No signup.</p>
+      <h1><span>How to win in 2027.</span> <span><s>${money(VALUE)}</s> of courses, <i>yours for <b>$0.</b></i></span></h1>
+      <p class="sub">${COURSES} full courses and ${VIDEOS} videos on sales, marketing, web design and building a SaaS. Collected in one place so you stop paying to learn what is already free.</p>
+      <p class="go"><button class="cta" data-go="courses">Grab the courses</button><button class="ghost" data-go="videos">Watch the videos</button></p></div>
+      <button class="stack" data-go="courses" aria-label="Open the ${COURSES} free courses">${deck.map((i, k) => `<span class="card${k % 3 === 1 ? ' b' : ''}" style="--i:${k}"><small>${esc(i[2])}</small><strong>${esc(i[0])}</strong><em>${esc(i[4])}</em><span><i>${esc(i[5])}</i><u>$0</u></span></span>`).join('')}</button></section>
+    <div class="tape" aria-label="Courses from ${makers.join(', ')}"><p aria-hidden="true">${[0, 1].map(() => makers.map(m => `<span>${esc(m)}</span>`).join('')).join('')}</p></div>
+    <section class="stuck"><h2>What are you stuck on?</h2><p class="sub">Pick one. You get the free lessons that fix it, in order.</p>
+      <ol class="pains">${PAINS.map(([id, text], k) => `<li><button data-go="${id}"><span class="no">${String(k + 1).padStart(2, '0')}</span><span>${esc(text)}</span><small>${painCount(id)}</small></button></li>`).join('')}</ol></section>
+    <section class="inside"><h2>What is inside</h2><div class="tiles">${TILES.map(([id, label, n, text]) => `<button data-go="${id}"><b>${n}</b><span>${label}</span><small>${text}</small></button>`).join('')}</div></section>
+    <section class="how"><h2>How is ${money(VALUE)} worked out?</h2><p>${COURSES} full courses \u00D7 ${money(CONFIG.PAID_AVG)}, the average price of a paid online course in Podia\u2019s study of 132,009 course sales. Videos and guides are counted as nothing. It is an estimate of what similar paid courses cost.</p><button class="ghost" data-go="about">Read the method</button></section>
+    <footer class="end"><p>${CONFIG.ATTRIBUTION}</p><p><a href="${CONFIG.X_PROFILE}" ${ext}>@${CONFIG.X_USERNAME}</a><a href="${CONFIG.CALENDLY}" ${ext}>Work with me</a><a href="mailto:${CONFIG.EMAIL}">${CONFIG.EMAIL}</a></p></footer>
+  </main>
   <section class="sheet" aria-live="polite"></section>
   <footer class="foot"><nav class="nav" aria-label="Browse">${SECTIONS.map(([id, label, n]) => `<button data-go="${id}">${label}${n ? `<sup>${n}</sup>` : ''}</button>`).join('')}</nav>
-    <p class="side"><span class="claim"></span><a href="${shareURL()}" ${ext}>Share on X</a><a href="${CONFIG.X_PROFILE}" ${ext}>by ${CONFIG.CREATOR_SHORT_NAME}</a></p>
     <label class="find"><span class="sr">Search all resources</span><input type="search" placeholder="Search ${TOTAL} free resources" autocomplete="off" spellcheck="false"></label></footer>`;
 
-/* after someone opens their first resource, one small ask. It never blocks anything and it is shown once. */
-const NUDGE = KEY + '-asked';
-function nudge() {
-  try { if (localStorage.getItem(NUDGE)) return; localStorage.setItem(NUDGE, '1'); } catch { return; }
-  const el = document.createElement('div'); el.className = 'nudge'; el.setAttribute('role', 'status');
-  el.innerHTML = `<p><b>Found something useful?</b> Follow for the next free drop.</p><div><a class="pill" href="${CONFIG.X_PROFILE}" ${ext} data-nudge>Follow @${CONFIG.X_USERNAME}</a><button data-nudge>Not now</button></div>`;
-  document.body.append(el);
+/* the course cards in the hero take turns at the front */
+const cards = [...document.querySelectorAll<HTMLElement>('.stack .card')]; let turn = 0;
+const lay = () => cards.forEach((c, k) => { const i = (k - turn % cards.length + cards.length) % cards.length; c.style.setProperty('--i', String(i)); c.style.zIndex = String(cards.length - i); });
+lay(); if (!still() && cards.length > 1) setInterval(() => { if (document.hidden || document.body.classList.contains('open')) return; const top = cards[turn % cards.length]; top.classList.add('out'); setTimeout(() => { turn++; lay(); top.classList.remove('out'); }, 360); }, 2800);
+
+/* The first time someone opens a list: one ask, with a way past it. It is shown once and it checks nothing, because a site cannot see who follows whom. */
+const ASKED = KEY + '-asked';
+function hello() {
+  try { if (localStorage.getItem(ASKED)) return; localStorage.setItem(ASKED, '1'); } catch { return; }
+  const el = document.createElement('div'); el.className = 'hello'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'One small ask');
+  el.innerHTML = `<div><img src="${ahmad}" alt="" width="56" height="56"><h3>It is all free. One small ask.</h3><p>I am ${CONFIG.CREATOR_SHORT_NAME}. I collected these so you do not have to hunt for them. Follow me on X and you get the next free drop first.</p>
+    <a class="cta" href="${CONFIG.X_PROFILE}" ${ext} data-hello>Follow @${CONFIG.X_USERNAME}</a><a class="ghost" href="${shareURL()}" ${ext} data-hello>Share it on X</a><button data-hello>Continue to the list</button></div>`;
+  document.body.append(el); el.querySelector<HTMLElement>('a')!.focus();
 }
+const bye = () => { const el = document.querySelector('.hello'); el?.remove(); return !!el; };
 document.addEventListener('click', e => {
   const t = e.target as Element, g = t.closest<HTMLElement>('[data-go]');
-  if (t.closest('[data-nudge]')) { document.querySelector('.nudge')?.remove(); if (t.closest('button')) return; }
-  if (t.closest('.r a')) setTimeout(nudge, 700);
+  if (t.closest('[data-hello]') || t.classList.contains('hello')) { bye(); if (!t.closest('a')) return; }
   if (g) return go(g.dataset.go!);
   if (t.closest('[data-clear]')) { S.q = ''; $<HTMLInputElement>('.find input').value = ''; render(); return; }
   const k = t.closest<HTMLElement>('[data-trk]'); if (k) { S.trk = k.dataset.trk!; const top = $('.sheet').scrollTop; render(); $('.sheet').scrollTop = top; }
@@ -126,7 +149,7 @@ document.addEventListener('change', e => {
 });
 $<HTMLInputElement>('.find input').addEventListener('input', e => { S.q = (e.target as HTMLInputElement).value; render(); $('.sheet').scrollTop = 0; });
 addEventListener('keydown', e => { if (e.key === '/' && !(e.target as Element).matches('input, textarea')) { e.preventDefault(); $<HTMLInputElement>('.find input').focus(); return; }
-  if (e.key === 'Escape') { if (S.q) { S.q = ''; $<HTMLInputElement>('.find input').value = ''; render(); } else if (S.view) go(parent(S.view)); } });
+  if (e.key === 'Escape') { if (bye()) return; if (S.q) { S.q = ''; $<HTMLInputElement>('.find input').value = ''; render(); } else if (S.view) go(parent(S.view)); } });
 addEventListener('hashchange', () => go(location.hash.slice(1) || null, false));
 // Inside Claude's viewer a new version reloads the page: hand back the open view and the search so nothing is lost.
 const hot = (window as any).claude?.hot;
