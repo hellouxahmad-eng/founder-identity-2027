@@ -293,3 +293,6 @@ main::after{content:"";position:absolute;inset:0;z-index:7;pointer-events:none;o
 .show b{color:var(--ink)}
 .more{font-size:14px;color:var(--mut)}
 @media (max-width:900px){.tab{min-height:44px;font-size:13.5px}.title .sub{font-size:24px}}
+.nudge{position:fixed;left:16px;bottom:16px;z-index:9;width:min(340px,calc(100vw - 32px));display:grid;gap:12px;padding:16px 18px;border-radius:18px;border:1px solid var(--line2);background:rgba(10,22,50,.92);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:0 20px 50px -20px rgba(0,0,0,.7);animation:enter .4s var(--ease) both}
+.nudge p{font-size:15px;line-height:1.4;color:#CEDBF0}.nudge b{color:var(--ink)}
+.nudge div{display:flex;align-items:center;gap:14px}

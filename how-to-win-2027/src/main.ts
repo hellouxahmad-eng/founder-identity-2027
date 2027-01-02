@@ -128,7 +128,7 @@ function panel() {
     return;
   }
   if (g) {   // a problem someone arrived with: the first lessons that fix it, in order
-    const sk = g.skills.map(id => byId(id)!), its = sk.flatMap(st => st.items.filter(i => i[6] || isCourse(i) || isVideo(i)).slice(0, 2).map(i => ({ i, st })));
+    const sk = g.skills.map(id => byId(id)!), its = sk.flatMap(st => st.items.filter(i => i[6] || isCourse(i) || isVideo(i)).slice(0, 4).map(i => ({ i, st })));
     el.innerHTML = `<div class="pin" style="--c:var(--gold)">${tabs()}${back}<p class="eyebrow"><span class="pill">Fix this</span><span class="mono">${esc(g.who)}</span></p>
       <h2>\u201C${esc(g.pain)}\u201D</h2><p class="lead">${esc(g.about)}</p><p class="mono sum">${its.length} free lessons, in order. Tick them off as you go.</p>${bar(doneIn(its.map(x => x.i)), its.length, 'done')}
       <ul class="list">${its.map(x => row(x.i, tagFor(x.st))).join('')}</ul>
@@ -257,8 +257,18 @@ if (matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').mat
 document.querySelectorAll<SVGTextElement>('.hd .n').forEach(t => { const n = +t.dataset.n!, t0 = performance.now() + 500; if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; t.textContent = '0'; const tick = (now: number) => { const p = Math.max(0, Math.min(1, (now - t0) / 1100)); t.textContent = String(Math.round(n * (1 - Math.pow(1 - p, 3)))); if (p < 1) requestAnimationFrame(tick); }; requestAnimationFrame(tick); });
 $('.map').addEventListener('click', e => { const g = (e.target as Element).closest<SVGGElement>('.st'); if (g) go(g.dataset.id!); });
 $('.map').addEventListener('keydown', e => { const k = (e as KeyboardEvent).key; if (k !== 'Enter' && k !== ' ') return; const t = (e.target as Element).closest<SVGGElement>('.st,.hd'); if (t) { e.preventDefault(); t.dispatchEvent(new MouseEvent('click', { bubbles: true })); } });
+/* after someone opens their first resource, one small ask. It never blocks anything and it is shown once. */
+const NUDGE = KEY + '-asked';
+function nudge() {
+  try { if (localStorage.getItem(NUDGE)) return; localStorage.setItem(NUDGE, '1'); } catch { return; }
+  const el = document.createElement('div'); el.className = 'nudge'; el.setAttribute('role', 'status');
+  el.innerHTML = `<p><b>Found something useful?</b> Follow for the next free drop.</p><div><a class="btn primary" href="${CONFIG.X_PROFILE}" ${ext} data-nudge>Follow @${CONFIG.X_USERNAME}</a><button class="txt" data-nudge>Not now</button></div>`;
+  $('main').append(el);
+}
 document.addEventListener('click', e => {
   const t = e.target as Element, g = t.closest<HTMLElement>('[data-go]');
+  if (t.closest('[data-nudge]')) { document.querySelector('.nudge')?.remove(); if (t.closest('button')) return; }
+  if (t.closest('.res a')) setTimeout(nudge, 700);
   if (g) return go(g.dataset.go!);
   if (t.closest('[data-close]')) return go(null);
   if (t.closest('[data-clear]')) { S.q = ''; $<HTMLInputElement>('.search input').value = ''; panel(); return; }

@@ -14,7 +14,7 @@ with sync_playwright() as pw:
     p.goto(BASE); p.wait_for_timeout(350); early = p.locator('.cnt').inner_text(); p.wait_for_timeout(3000)
     d = p.evaluate("() => ({lines: __sm.TRACKS.length, stops: __sm.STOPS.length, total: __sm.TOTAL, lessons: __sm.LESSONS, hours: __sm.HOURS, tops: __sm.STOPS.map(s => s.items.filter(i => i[6]).length), first: __sm.STOPS.every(s => s.items[0][6]), courses: __sm.COURSES, videos: __sm.VIDEOS, value: __sm.VALUE, goals: __sm.GOALS.map(g => [g.id, g.pain, g.skills.length, g.skills.every(id => __sm.STOPS.some(s => s.id === id))]), kinds: [...new Set(__sm.STOPS.flatMap(s => s.items.map(i => i[3])))], urls: __sm.STOPS.flatMap(s => s.items.map(i => i[1]))})")
     T, L, H, C, V = d['total'], d['lessons'], d['hours'], d['courses'], d['videos']; M = '${:,}'.format(d['value'])
-    ok('data: 4 tracks, 27 skills, 222 resources, 63 courses and videos', (d['lines'], d['stops'], T, L) == (4, 27, 222, 63), d)
+    ok('data: 4 tracks, 27 skills, 317 resources, 57 courses, 102 videos', (d['lines'], d['stops'], T, L, C, V) == (4, 27, 317, 159, 57, 102), (T, L, C, V))
     ok('every skill has one top pick and it is listed first', d['tops'] == [1] * 27 and d['first'] and 'Video' in d['kinds'])
     ok('every link is https and unique', all(u.startswith('https://') for u in d['urls']) and len(set(d['urls'])) == len(d['urls']))
     ok('map draws every stop', p.locator('.st').count() == 27 and p.locator('.cl').count() == 4)
