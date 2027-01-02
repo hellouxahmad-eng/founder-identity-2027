@@ -43,3 +43,6 @@ Framework preset Vite. Optional variable `VITE_WEBSITE_URL` (the live address) i
 - Every link goes to the original creator. Nothing is copied or hosted here.
 - Progress is saved in the visitor's own browser only. There are no accounts and no analytics.
 - Contract templates are starting points, not legal advice.
+
+
+The gate: lists stay shut until a visitor taps Follow and pastes the link of an X post (`gate()` in `src/main.ts`). It checks only that the link is an X post link. A website cannot see who follows an account, so the gate never claims to verify a follow. To remove it, make `unlocked` return true.

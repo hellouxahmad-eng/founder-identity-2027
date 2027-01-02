@@ -90,10 +90,11 @@ function render(flood = false) {
   if ((flood || !wasOpen) && !still()) { el.classList.remove('flood'); void el.offsetWidth; el.classList.add('flood'); }
 }
 function go(id: string | null, push = true) {
+  if (valid(id) && !unlocked()) { pending = id!; gate(); return; }
   const was = S.view; S.view = valid(id) ? id! : ''; S.trk = 'all';
   if (S.q) { S.q = ''; $<HTMLInputElement>('.find input').value = ''; }
   if (push) history.replaceState(null, '', S.view ? '#' + S.view : location.pathname + location.search);
-  render(!!S.view && was !== S.view && !was); $('.sheet').scrollTop = 0; if (S.view) hello();
+  render(!!S.view && was !== S.view && !was); $('.sheet').scrollTop = 0;
 }
 
 /* ---------- page ---------- */
@@ -124,19 +125,32 @@ const cards = [...document.querySelectorAll<HTMLElement>('.stack .card')]; let t
 const lay = () => cards.forEach((c, k) => { const i = (k - turn % cards.length + cards.length) % cards.length; c.style.setProperty('--i', String(i)); c.style.zIndex = String(cards.length - i); });
 lay(); if (!still() && cards.length > 1) setInterval(() => { if (document.hidden || document.body.classList.contains('open')) return; const top = cards[turn % cards.length]; top.classList.add('out'); setTimeout(() => { turn++; lay(); top.classList.remove('out'); }, 360); }, 2800);
 
-/* The first time someone opens a list: one ask, with a way past it. It is shown once and it checks nothing, because a site cannot see who follows whom. */
-const ASKED = KEY + '-asked';
-function hello() {
-  try { if (localStorage.getItem(ASKED)) return; localStorage.setItem(ASKED, '1'); } catch { return; }
-  const el = document.createElement('div'); el.className = 'hello'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'One small ask');
-  el.innerHTML = `<div><img src="${ahmad}" alt="" width="56" height="56"><h3>It is all free. One small ask.</h3><p>I am ${CONFIG.CREATOR_SHORT_NAME}. I collected these so you do not have to hunt for them. Follow me on X and you get the next free drop first.</p>
-    <a class="cta" href="${CONFIG.X_PROFILE}" ${ext} data-hello>Follow @${CONFIG.X_USERNAME}</a><a class="ghost" href="${shareURL()}" ${ext} data-hello>Share it on X</a><button data-hello>Continue to the list</button></div>`;
-  document.body.append(el); el.querySelector<HTMLElement>('a')!.focus();
+/* The gate Ahmad asked for: lists stay shut until a visitor has tapped Follow and pasted the link of an X post. It checks that the link is an X post link and nothing more. A site cannot see who follows whom, so it never says "verified". */
+const OPEN = KEY + '-open'; let pending = '', followed = false, mem = false;
+const unlocked = () => { try { return mem || !!localStorage.getItem(OPEN); } catch { return mem; } };
+const isPost = (v: string) => /^https?:\/\/(?:www\.|mobile\.)?(?:x|twitter)\.com\/[A-Za-z0-9_]{1,15}\/status\/\d{5,}/.test(v.trim());
+function sync() {
+  const el = document.querySelector('.hello'); if (!el) return; const v = el.querySelector<HTMLInputElement>('input')!.value, ok = isPost(v);
+  el.querySelector('.s1')!.classList.toggle('ok', followed); el.querySelector('.s2')!.classList.toggle('ok', ok);
+  el.querySelector<HTMLElement>('.err')!.textContent = v.trim() && !ok ? 'That is not a link to an X post. It looks like x.com/name/status/123.' : '';
+  el.querySelector<HTMLButtonElement>('[data-gate="open"]')!.disabled = !(followed && ok);
 }
+function gate() {
+  if (document.querySelector('.hello')) return;
+  const el = document.createElement('div'); el.className = 'hello'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Two steps to open the library');
+  el.innerHTML = `<div><img src="${ahmad}" alt="" width="56" height="56"><h3>Two steps and it is all yours.</h3><p>${COURSES} courses and ${VIDEOS} videos, free. I am ${CONFIG.CREATOR_SHORT_NAME} and this is all I ask for them.</p>
+    <div class="s1"><b>1</b><span>Follow me on X.</span><a class="cta" href="https://x.com/intent/follow?screen_name=${CONFIG.X_USERNAME}" ${ext} data-gate="follow">Follow @${CONFIG.X_USERNAME}</a></div>
+    <div class="s2"><b>2</b><label for="gl">Go back to the post that brought you here, copy its link and paste it.</label><input id="gl" type="url" inputmode="url" placeholder="https://x.com/.../status/..." autocomplete="off" spellcheck="false"><small class="err" role="alert"></small></div>
+    <button class="cta" data-gate="open" disabled>Open the library</button><button data-gate="close">Not now</button></div>`;
+  document.body.append(el); el.querySelector('input')!.addEventListener('input', sync); sync(); el.querySelector<HTMLElement>('a')!.focus();
+}
+function unlock() { mem = true; try { localStorage.setItem(OPEN, '1'); } catch { /* private mode: open for this visit */ } bye(); const id = pending; pending = ''; go(id || 'courses'); }
 const bye = () => { const el = document.querySelector('.hello'); el?.remove(); return !!el; };
 document.addEventListener('click', e => {
   const t = e.target as Element, g = t.closest<HTMLElement>('[data-go]');
-  if (t.closest('[data-hello]') || t.classList.contains('hello')) { bye(); if (!t.closest('a')) return; }
+  const gt = t.closest<HTMLElement>('[data-gate]');
+  if (gt) { const k = gt.dataset.gate; if (k === 'follow') { followed = true; sync(); } else { k === 'open' ? unlock() : bye(); return; } }
+  if (t.classList.contains('hello')) { bye(); return; }
   if (g) return go(g.dataset.go!);
   if (t.closest('[data-clear]')) { S.q = ''; $<HTMLInputElement>('.find input').value = ''; render(); return; }
   const k = t.closest<HTMLElement>('[data-trk]'); if (k) { S.trk = k.dataset.trk!; const top = $('.sheet').scrollTop; render(); $('.sheet').scrollTop = top; }
@@ -147,7 +161,7 @@ document.addEventListener('change', e => {
   const top = $('.sheet').scrollTop; render(); $('.sheet').scrollTop = top;
   $<HTMLInputElement>(`input[data-url="${CSS.escape(t.dataset.url!)}"]`)?.focus();
 });
-$<HTMLInputElement>('.find input').addEventListener('input', e => { S.q = (e.target as HTMLInputElement).value; render(); $('.sheet').scrollTop = 0; });
+$<HTMLInputElement>('.find input').addEventListener('input', e => { if (!unlocked()) { (e.target as HTMLInputElement).value = ''; pending = ''; gate(); return; } S.q = (e.target as HTMLInputElement).value; render(); $('.sheet').scrollTop = 0; });
 addEventListener('keydown', e => { if (e.key === '/' && !(e.target as Element).matches('input, textarea')) { e.preventDefault(); $<HTMLInputElement>('.find input').focus(); return; }
   if (e.key === 'Escape') { if (bye()) return; if (S.q) { S.q = ''; $<HTMLInputElement>('.find input').value = ''; render(); } else if (S.view) go(parent(S.view)); } });
 addEventListener('hashchange', () => go(location.hash.slice(1) || null, false));

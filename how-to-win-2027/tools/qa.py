@@ -10,7 +10,7 @@ def ok(name, cond, info=''):
     res.append(bool(cond)); print(('PASS ' if cond else 'FAIL ') + name + ('' if cond or info == '' else ' | ' + str(info)))
 with sync_playwright() as pw:
     b = pw.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'), args=['--no-sandbox'])
-    SEEN = "try{localStorage.setItem('how-to-win-2027-asked','1')}catch(e){}"
+    SEEN = "try{localStorage.setItem('how-to-win-2027-open','1')}catch(e){}"
     c = b.new_context(viewport={'width': 1440, 'height': 810}, device_scale_factor=2); p = c.new_page(); p.add_init_script(SEEN); errs = []
     p.on('console', lambda m: m.type == 'error' and errs.append(m.text)); p.on('pageerror', lambda e: errs.append(str(e)))
     p.goto(BASE); p.wait_for_timeout(2200)
@@ -79,11 +79,18 @@ with sync_playwright() as pw:
     p.locator('.nav button').first.focus(); p.keyboard.press('Enter'); ok('keyboard opens a section', p.locator('.sheet h2').inner_text() == '%d free courses' % C)
     ok('no console errors on desktop', not errs, errs[:3])
     p.goto(BASE); p.wait_for_timeout(600); p.screenshot(path=SHOTS + '/07-home-full.png', full_page=True); c.close()
-    c = b.new_context(viewport={'width': 1440, 'height': 810}); p = c.new_page(); p.goto(BASE + '#courses'); p.wait_for_timeout(700)   # a first visit, straight from a post link
-    h = p.locator('.hello'); ok('first visit gets one ask with a way past it', h.count() == 1 and h.locator('a').first.get_attribute('href') == 'https://x.com/ahmad_Uxflow' and 'x.com/intent/post' in h.locator('a').nth(1).get_attribute('href') and h.locator('button').inner_text() == 'Continue to the list')
-    p.screenshot(path=SHOTS + '/08-ask.png'); h.locator('button').click()
-    ok('the ask closes and the list is there', not p.locator('.hello').count() and p.locator('.sheet .r').count() == C)
-    p.reload(); p.wait_for_timeout(500); p.locator('.nav [data-go="videos"]').click(); ok('the ask is never shown twice', not p.locator('.hello').count()); c.close()
+    c = b.new_context(viewport={'width': 1440, 'height': 810}); p = c.new_page(); p.route('**/x.com/**', lambda r: r.abort()); p.goto(BASE + '#courses'); p.wait_for_timeout(700)   # a first visit, straight from a post link
+    h = p.locator('.hello'); btn = h.locator('[data-gate="open"]')
+    ok('a first visit meets the gate and sees no list behind it', h.count() == 1 and not p.locator('.sheet .r').count() and btn.is_disabled() and h.locator('a').get_attribute('href') == 'https://x.com/intent/follow?screen_name=ahmad_Uxflow')
+    p.screenshot(path=SHOTS + '/08-gate.png')
+    h.locator('[data-gate="close"]').click(); p.locator('.pains button').first.click(); ok('every way in is gated: problems, nav and search', p.locator('.hello').count() == 1 and not p.locator('.sheet .r').count())
+    p.keyboard.press('Escape'); p.locator('.nav button').nth(1).click(); g2 = p.locator('.hello').count(); p.keyboard.press('Escape'); p.locator('.find input').fill('seo'); ok('nav and search are gated too', g2 == 1 and p.locator('.hello').count() == 1 and not p.locator('.sheet .r').count())
+    h.locator('input').fill('https://x.com/ahmad_Uxflow/status/1234567890'); ok('a post link alone does not open it', btn.is_disabled() and h.locator('.s2.ok').count() == 1)
+    with c.expect_page() as np: h.locator('a').click()
+    np.value.close(); h.locator('input').fill('hello'); ok('a follow tap alone does not open it, and a bad link is explained', btn.is_disabled() and 'not a link to an X post' in h.locator('.err').inner_text() and h.locator('.s1.ok').count() == 1)
+    h.locator('input').fill('https://x.com/ahmad_Uxflow/status/1234567890'); ok('both steps enable the button', btn.is_enabled())
+    btn.click(); p.wait_for_timeout(200); ok('the library opens', not p.locator('.hello').count() and p.locator('.sheet .r').count() > 100)
+    p.reload(); p.wait_for_timeout(500); p.locator('.nav [data-go="videos"]').click(); ok('it stays open on later visits', not p.locator('.hello').count() and p.locator('.sheet .r').count() == V); c.close()
     c = b.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=3, is_mobile=True, has_touch=True); p = c.new_page(); p.add_init_script(SEEN); errs = []
     p.on('console', lambda m: m.type == 'error' and errs.append(m.text)); p.on('pageerror', lambda e: errs.append(str(e)))
     p.goto(BASE); p.wait_for_timeout(2000)

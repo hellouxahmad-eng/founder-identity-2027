@@ -132,11 +132,20 @@ h1 b{display:inline-block;font-weight:inherit;background:var(--blue);color:#fff;
 .steps{display:flex;justify-content:space-between;gap:12px;margin-top:26px}
 .steps button{min-height:48px;padding:0 20px;border-radius:99px;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--ink);font-weight:640}.steps button:hover{background:var(--ink);color:#fff}
 
-/* ---------- the one ask ---------- */
-.hello{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;background:#0A0E1A8c;animation:fade .3s both}
-.hello>div{width:min(100%,440px);background:var(--card);border-radius:28px;padding:28px;display:flex;flex-direction:column;gap:12px;box-shadow:0 30px 80px -20px #0A0E1A;animation:rise .5s var(--ease) both}
-.hello img{border-radius:50%}.hello h3{font-size:30px;line-height:1;letter-spacing:-.035em;font-weight:680}.hello p{color:var(--mut);margin-bottom:6px}
-.hello .ghost{min-height:52px}.hello button{min-height:48px;text-align:center;font-weight:640;text-decoration:underline;text-underline-offset:4px}
+/* ---------- the gate ---------- */
+.hello{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:20px;background:#0A0E1A99;animation:fade .3s both}
+.hello>div{width:min(100%,460px);max-height:calc(100svh - 40px);overflow:auto;background:var(--card);border-radius:28px;padding:26px;display:flex;flex-direction:column;gap:12px;box-shadow:0 30px 80px -20px #0A0E1A;animation:rise .5s var(--ease) both}
+.hello img{border-radius:50%}.hello h3{font-size:30px;line-height:1;letter-spacing:-.035em;font-weight:680}.hello p{color:var(--mut)}
+.hello :is(.s1,.s2){display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px 12px;align-items:start;padding:14px;border-radius:18px;box-shadow:inset 0 0 0 1px var(--line);font-weight:600}
+.hello :is(.s1,.s2)>b{width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:14px;transition:background .2s}
+.hello .ok{box-shadow:inset 0 0 0 1.5px var(--blue);background:#F6F8FF}.hello .ok>b{background:var(--blue)}
+.hello :is(.s1,.s2)>:nth-child(n+3){grid-column:2}
+.hello :is(.s1,.s2) :is(span,label){padding-top:3px}
+.hello input{font:inherit;color:var(--ink);width:100%;min-height:50px;padding:0 14px;border:0;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1.5px var(--ink)}.hello input:focus{outline:2px solid var(--blue);outline-offset:1px}
+.hello .err{color:#B42318;font-size:14px;font-weight:600}.hello .err:empty{display:none}
+.hello .cta{min-height:52px;width:100%}.hello .s1 .cta{min-height:48px;font-size:16px}
+.cta:disabled{background:#AEB6C6;box-shadow:0 6px 0 #8F98AA;cursor:not-allowed;transform:none}
+.hello button:not(.cta){min-height:44px;text-align:center;font-weight:640;text-decoration:underline;text-underline-offset:4px}
 
 @keyframes rise{from{opacity:0;transform:translateY(22px)}}
 @keyframes fade{from{opacity:0}}
