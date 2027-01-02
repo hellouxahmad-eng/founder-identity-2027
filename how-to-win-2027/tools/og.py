@@ -1,5 +1,5 @@
-"""Makes public/og.jpg, the 1200 x 630 picture X shows with the link. Run after `npm run build` whenever the numbers change,
-then build again so the new picture is copied into dist:  python3 tools/og.py && npm run build"""
+"""Makes public/og.jpg, the 1200 x 630 picture X shows with the link. It carries the dollar figure, so run it when courses change:
+npm run build && python3 tools/og.py && npm run build"""
 import os, threading, http.server, socketserver, functools
 from playwright.sync_api import sync_playwright
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -10,7 +10,6 @@ with sync_playwright() as pw:
     b = pw.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'), args=['--no-sandbox'])
     p = b.new_context(viewport={'width': 1200, 'height': 630}, device_scale_factor=1, reduced_motion='reduce').new_page()
     p.goto('http://127.0.0.1:%d/' % srv.server_address[1]); p.wait_for_timeout(1200)
-    p.add_style_tag(content='.top,.panel,.crumb,.tip,.hand{display:none!important}.title .sub{font-size:46px!important;transform:translateY(12px)}.strike{transform:translateY(4px);stroke-width:4.5px!important}.now{font-size:66px!important}.stage{inset:0!important}')
-    p.evaluate("() => { document.querySelector('.map').setAttribute('viewBox', '0 30 1600 840'); __sm.pen(); }"); p.wait_for_timeout(400)
-    p.screenshot(path=os.path.join(ROOT, 'public', 'og.jpg'), type='jpeg', quality=90); b.close()
+    p.add_style_tag(content='.cta,.side,.find{display:none!important}#app{padding:56px 60px!important;gap:34px!important}h1{font-size:92px!important}.big{font-size:38px!important}')
+    p.wait_for_timeout(300); p.screenshot(path=os.path.join(ROOT, 'public', 'og.jpg'), type='jpeg', quality=92); b.close()
 print('wrote public/og.jpg')

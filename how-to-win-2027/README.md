@@ -1,6 +1,8 @@
 # How to win in 2027
 
-A free library of courses, guides and templates for designers and founders, shown as four constellations over a mountain ridge.
+A free library of courses, videos, guides, remote job boards and places to meet founders, for designers and founders.
+The look is light and typographic: grey paper, one grotesk (Host Grotesk), one blue. Home is a headline and a list of problems; every list opens as a full blue sheet.
+The earlier night sky map version is kept in git under the tag `night-map-version`.
 Tracks: sales, marketing, web design, building a SaaS. 27 skills, 317 free resources, of which 57 are courses and 102 are videos (124+ hours, counted only where a course states its own length).
 
 Every skill has one top pick, shown first with a handwritten "start with this". To change it, move the `true` at the end of a row in `src/data.ts`.
@@ -12,7 +14,7 @@ The note beside the photo is `NOTE` in `src/config.ts`; the photo is `src/assets
 - Jobs and Founders live in `src/extra.ts`. They list platforms and communities, never people.
 - The dollar figure is an estimate: the number of full courses x `PAID_AVG` in `src/config.ts` ($137, the average paid course price in Podia's study of 132,009 course sales). Videos and guides count as $0. The site shows the method under the receipt. One course (Ahrefs, Blogging for Business) shows the $799 it used to sell for.
 - `public/og.jpg` is the picture X shows with the link. It has the dollar figure in it, so after changing courses run `npm run build && python3 tools/og.py && npm run build`.
-Icons are from Phosphor (MIT). Fonts: Bricolage Grotesque, Figtree, JetBrains Mono, Instrument Serif, Covered By Your Grace (all open licences, bundled).
+Font: Host Grotesk (open licence, bundled). No icons are used.
 Built by Ahmad Ali Khan (@ahmad_Uxflow). Made with Love by Ahmad.
 
 ## Run it
