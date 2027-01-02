@@ -5,7 +5,13 @@ Tracks: sales, marketing, web design, building a SaaS. 27 skills, 222 free resou
 
 Every skill has one top pick, shown first with a handwritten "start with this". To change it, move the `true` at the end of a row in `src/data.ts`.
 The note beside the photo is `NOTE` in `src/config.ts`; the photo is `src/assets/ahmad.jpg`.
-No dollar value is printed anywhere except $0: the site does not claim what the courses are "worth".
+## Tabs, problems and the dollar figure
+
+- Tabs: Start, Courses, Videos, Guides, Jobs, Founders. Each has its own link: `/#courses`, `/#videos`, `/#guides`, `/#jobs`, `/#founders`.
+- Problems ("I need clients", "My product has no users" and so on) live in `src/goals.ts`. Each opens a short list built from the top picks of the skills it names, and has its own link such as `/#need-clients`. Use those links in posts.
+- Jobs and Founders live in `src/extra.ts`. They list platforms and communities, never people.
+- The dollar figure is an estimate: the number of full courses x `PAID_AVG` in `src/config.ts` ($137, the average paid course price in Podia's study of 132,009 course sales). Videos and guides count as $0. The site shows the method under the receipt. One course (Ahrefs, Blogging for Business) shows the $799 it used to sell for.
+- `public/og.jpg` is the picture X shows with the link. It has the dollar figure in it, so after changing courses run `npm run build && python3 tools/og.py && npm run build`.
 Icons are from Phosphor (MIT). Fonts: Bricolage Grotesque, Figtree, JetBrains Mono, Instrument Serif, Covered By Your Grace (all open licences, bundled).
 Built by Ahmad Ali Khan (@ahmad_Uxflow). Made with Love by Ahmad.
 

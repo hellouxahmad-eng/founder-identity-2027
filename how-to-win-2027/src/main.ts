@@ -1,15 +1,17 @@
 import './style.css';
 import { CONFIG } from './config';
-import { TRACKS, STOPS, TOTAL, LESSONS, HOURS, type Kind } from './data';
+import { TRACKS, STOPS, ALL, TOTAL, LESSONS, HOURS, type Kind } from './data';
+import { GOALS } from './goals';
+import { EXTRA } from './extra';
 import { P } from './icons';
 import ahmad from './assets/ahmad.jpg';
 
-type S = { stop: string | null; filter: Kind | 'All'; q: string; done: Set<string> };
+type S = { stop: string | null; goal: string | null; tab: string; trk: string; filter: Kind | 'All'; q: string; done: Set<string> };
 const KEY = 'how-to-win-2027';
 const load = (): string[] => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { return []; } };
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify([...S.done])); } catch { /* private mode: progress lasts for this visit */ } };
 const known = new Set(STOPS.flatMap(s => s.items.map(i => i[1])));
-const S: S = { stop: null, filter: 'All', q: '', done: new Set(load().filter(u => known.has(u))) };
+const S: S = { stop: null, goal: null, tab: 'start', trk: 'all', filter: 'All', q: '', done: new Set(load().filter(u => known.has(u))) };
 
 const esc = (t: string) => t.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
 const $ = <T extends Element = HTMLElement>(q: string, r: ParentNode = document) => r.querySelector<T>(q)!;
@@ -18,7 +20,14 @@ const doneIn = (items: any[]) => items.filter(i => S.done.has(i[1])).length;
 const all = (t: typeof TRACKS[number]) => t.stops.flatMap(s => s.items);
 const ext = 'target="_blank" rel="noopener noreferrer"';
 const site = () => CONFIG.WEBSITE_URL || (/^https?:/.test(location.origin) && !/localhost|127\.0\.0\.1/.test(location.host) ? location.origin : '');
-const shareURL = () => `https://x.com/intent/post?text=${encodeURIComponent(`Stop paying for courses.\n\n${LESSONS} free courses and videos (${HOURS}+ hours) plus ${TOTAL - LESSONS} guides and templates for designers and founders: ${TRACKS.map(t => t.name.toLowerCase()).join(', ')}.\n\nAll in one place. $0, no signup.\n\n${site()}`.trim())}`;
+const isCourse = (i: any[]) => i[3] === 'Course', isVideo = (i: any[]) => i[3] === 'Video';
+/** The estimate: full courses only, each at the average price of a paid online course. Videos and guides count as nothing. */
+const COURSES = ALL.filter(isCourse).length, VIDEOS = ALL.filter(isVideo).length, READS = TOTAL - LESSONS, VALUE = COURSES * CONFIG.PAID_AVG;
+const money = (n: number) => '$' + Math.round(n).toLocaleString('en-US');
+const claimed = () => ALL.filter(i => isCourse(i) && S.done.has(i[1])).length * CONFIG.PAID_AVG;
+const post = (t: string) => `https://x.com/intent/post?text=${encodeURIComponent(t.trim())}`;
+const shareURL = () => post(`Designers who need clients. Founders with no users.\n\n${COURSES} free courses and ${VIDEOS} video lessons that fix both. Paid courses like these would cost about ${money(VALUE)}.\n\nHere it is $0, no signup.\n\n${site()}`);
+const showURL = () => post(`What I am building:\n\n\n\n@${CONFIG.X_USERNAME} ${site()}`);
 
 /* ---------- the night scene: moon, sky, four constellations, a moonlit range ---------- */
 const rng = (seed: number) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -82,7 +91,7 @@ function scene() {
     <g class="flag"><path d="M800,${(mid.top + 2).toFixed(0)} v-32"/><path class="pen" d="M800,${(mid.top - 30).toFixed(0)} l21,6.500 l-21,6.500 z"/></g></g>
   <ellipse class="mist b" cx="1180" cy="948" rx="820" ry="52" fill="url(#mistg)"/>
   <g class="par" data-k="30"><path d="${near.d}" fill="url(#r3)"/><g fill="#040B1D">${pines}</g></g>
-  <g class="title" aria-hidden="true"><text class="h" x="62" y="126">${TITLE('tspan')}</text><path class="swash" d="M0,0"/><text class="sub" x="66" y="176">${LESSONS} free courses and videos. ${HOURS}+ hours of lessons. Every one of them $0.</text></g>
+  <g class="title" aria-hidden="true"><text class="h" x="62" y="126">${TITLE('tspan')}</text><path class="swash" d="M0,0"/><text class="sub" x="66" y="182"><tspan class="was2">${money(VALUE)}</tspan> of courses. Yours for <tspan class="now">$0.</tspan></text><path class="strike" d="M0,0"/></g>
   <g class="deco" aria-hidden="true">
     <g transform="translate(1012 100) rotate(-8)"><circle class="sd" r="61"/><circle class="sd2" r="33"/><g>${still() ? '' : '<animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="60s" repeatCount="indefinite"/>'}<path id="sealp" d="M0,-43 a43,43 0 1 1 -0.010,0" fill="none"/><text class="stx"><textPath href="#sealp" textLength="262">FREE FOR THE COMMUNITY • NO SIGNUP • NO PAYWALL •</textPath></text></g><text class="z" y="15" text-anchor="middle">$0</text></g>
     <g class="hand" transform="rotate(-6 1150 150)"><text x="1100" y="158">yes, all of it</text><path d="M1094,150 q-13,-1 -20,-11 m0,0 l1,9 m-1,-9 l9,2"/></g>
@@ -92,40 +101,82 @@ function scene() {
 }
 
 /* ---------- the panel ---------- */
-const row = (i: any[], tag = '') => `<li class="res${S.done.has(i[1]) ? ' is-done' : ''}${i[6] ? ' best' : ''}"><label class="ck"><input type="checkbox" data-url="${esc(i[1])}" ${S.done.has(i[1]) ? 'checked' : ''} aria-label="Mark ${esc(i[0])} as learned"><span></span></label>
-  <div>${i[6] ? '<span class="pick">start with this</span>' : ''}<a href="${esc(i[1])}" ${ext}>${esc(i[0])}</a><p>${esc(i[4])}</p><p class="meta"><span class="kind k-${i[3].toLowerCase()}">${icon(i[3] === 'Course' ? 'course' : i[3] === 'Video' ? 'video' : 'read', 'ki')}${i[3]}</span>${i[5] ? `<span class="len">${esc(i[5])}</span>` : ''}<span>${esc(i[2])}</span>${tag}</p></div></li>`;
+const CTA: Record<string, string> = { Course: 'Start free', Video: 'Watch free' };
+const row = (i: any[], tag = '', pick = 'top pick') => `<li class="res${S.done.has(i[1]) ? ' is-done' : ''}${i[6] ? ' best' : ''}"><label class="ck"><input type="checkbox" data-url="${esc(i[1])}" ${S.done.has(i[1]) ? 'checked' : ''} aria-label="Mark ${esc(i[0])} as learned"><span></span></label>
+  <div>${i[6] ? `<span class="pick">${pick}</span>` : ''}<a href="${esc(i[1])}" ${ext}>${esc(i[0])}</a><p>${esc(i[4])}</p>${i[7] ? `<p class="was">Used to cost <s>${money(i[7])}</s>. Free now.</p>` : ''}<p class="meta"><span class="kind k-${i[3].toLowerCase()}">${icon(isCourse(i) ? 'course' : isVideo(i) ? 'video' : 'read', 'ki')}${i[3]}</span>${i[5] ? `<span class="len">${esc(i[5])}</span>` : ''}<span>${esc(i[2])}</span>${tag}<a class="go" href="${esc(i[1])}" ${ext} tabindex="-1" aria-hidden="true">${CTA[i[3]] || 'Open free'}</a></p></div></li>`;
 const bar = (d: number, n: number, label = 'learned') => `<div class="prog"><div class="bar"><i style="width:${(d / n) * 100}%"></i></div><p class="mono">${d} of ${n} ${label}</p></div>`;
+const TABS: [string, string, number][] = [['start', 'Start', 0], ['courses', 'Courses', COURSES], ['videos', 'Videos', VIDEOS], ['guides', 'Guides', READS], ...Object.entries(EXTRA).map(([id, x]) => [id, x.label, x.items.length] as [string, string, number])];
+const tabs = (on = '') => `<nav class="tabs" aria-label="Browse">${TABS.map(([id, label, n]) => `<button class="tab${on === id ? ' on' : ''}" data-go="${id}"${on === id ? ' aria-current="page"' : ''}>${label}${n ? `<i>${n}</i>` : ''}</button>`).join('')}</nav>`;
+const tagFor = (st: any) => `<button class="tag" data-go="${st.id}" style="--c:${st.track.color}">${esc(st.name)}</button>`;
+const haul = () => `<p class="haul"><span>Claimed so far</span><b>${money(claimed())}</b><span>of ${money(VALUE)}</span></p>`;
+let counted = false;
+/** The receipt total runs down from the estimate to zero, once. */
+function countdown() {
+  const el = document.querySelector<HTMLElement>('.rcpt.first .cnt'); if (!el || counted) return; counted = true; if (still()) return;
+  const t0 = performance.now() + 700, tick = (now: number) => { if (!el.isConnected) return; const p = Math.max(0, Math.min(1, (now - t0) / 1500)); el.textContent = '$' + (VALUE * Math.pow(1 - p, 3)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); if (p < 1) requestAnimationFrame(tick); };
+  el.textContent = money(VALUE) + '.00'; requestAnimationFrame(tick);
+}
 
 function panel() {
-  const el = $('.panel'), q = S.q.trim().toLowerCase(), s = byId(S.stop);
-  document.body.classList.toggle('has-stop', !!s || !!q);
+  const el = $('.panel'), q = S.q.trim().toLowerCase(), s = byId(S.stop), g = GOALS.find(x => x.id === S.goal);
+  document.body.classList.toggle('has-stop', !!s || !!q || !!g || S.tab !== 'start');
+  const back = `<button class="txt" data-close>${S.tab === 'start' ? 'Back to all tracks' : 'Back to ' + TABS.find(t => t[0] === S.tab)![1].toLowerCase()}</button>`;
   if (q) {
     const hits = STOPS.flatMap(st => st.items.filter(i => (i[0] + ' ' + i[2] + ' ' + i[3] + ' ' + i[4] + ' ' + st.name + ' ' + st.track.name).toLowerCase().includes(q)).map(i => ({ i, st })));
-    el.innerHTML = `<div class="pin"><button class="txt" data-clear>Clear search</button><p class="eyebrow">Search</p><h2>${hits.length} ${hits.length === 1 ? 'result' : 'results'} for \u201C${esc(S.q.trim())}\u201D</h2>
-      ${hits.length ? `<ul class="list">${hits.slice(0, 80).map(h => row(h.i, `<button class="tag" data-go="${h.st.id}" style="--c:${h.st.track.color}">${esc(h.st.name)}</button>`)).join('')}</ul>` : '<p class="lead">Nothing matches. Try a tool such as Webflow, or a topic such as pricing.</p>'}</div>`;
+    el.innerHTML = `<div class="pin">${tabs()}<button class="txt" data-clear>Clear search</button><p class="eyebrow">Search</p><h2>${hits.length} ${hits.length === 1 ? 'result' : 'results'} for \u201C${esc(S.q.trim())}\u201D</h2>
+      ${hits.length ? `<ul class="list">${hits.slice(0, 80).map(h => row(h.i, tagFor(h.st))).join('')}</ul>` : '<p class="lead">Nothing matches. Try a tool such as Webflow, or a topic such as pricing.</p>'}</div>`;
+    return;
+  }
+  if (g) {   // a problem someone arrived with: the first lessons that fix it, in order
+    const sk = g.skills.map(id => byId(id)!), its = sk.flatMap(st => st.items.filter(i => i[6] || isCourse(i) || isVideo(i)).slice(0, 2).map(i => ({ i, st })));
+    el.innerHTML = `<div class="pin" style="--c:var(--gold)">${tabs()}${back}<p class="eyebrow"><span class="pill">Fix this</span><span class="mono">${esc(g.who)}</span></p>
+      <h2>\u201C${esc(g.pain)}\u201D</h2><p class="lead">${esc(g.about)}</p><p class="mono sum">${its.length} free lessons, in order. Tick them off as you go.</p>${bar(doneIn(its.map(x => x.i)), its.length, 'done')}
+      <ul class="list">${its.map(x => row(x.i, tagFor(x.st))).join('')}</ul>
+      <p class="more">Want to go deeper? Open a full skill.</p><div class="chips">${sk.map(st => `<button class="chip" data-go="${st.id}">${esc(st.name)}</button>`).join('')}</div></div>`;
+    return;
+  }
+  const x = EXTRA[S.tab];
+  if (!s && x) {   // places to go, not lessons: no tick boxes here
+    el.innerHTML = `<div class="pin">${tabs(S.tab)}<h2>${esc(x.title)}</h2><p class="lead">${esc(x.lead)}</p>
+      <ul class="list">${x.items.map(i => `<li class="res plain"><div><a href="${esc(i[1])}" ${ext}>${esc(i[0])}</a><p>${esc(i[4])}</p><p class="meta"><span class="kind">${esc(i[3])}</span><span>${esc(i[2])}</span><a class="go" href="${esc(i[1])}" ${ext} tabindex="-1" aria-hidden="true">${x.cta}</a></p></div></li>`).join('')}</ul>
+      <div class="show"><p><b>Know a better one?</b> Send it to me on X.</p><a class="btn" href="${CONFIG.X_PROFILE}" ${ext}>Message @${CONFIG.X_USERNAME}</a></div></div>`;
+    return;
+  }
+  if (!s && S.tab !== 'start') {   // everything of one kind, in one list
+    const is = S.tab === 'courses' ? isCourse : S.tab === 'videos' ? isVideo : (i: any[]) => !isCourse(i) && !isVideo(i);
+    const groups = TRACKS.map(t => ({ t, its: STOPS.filter(st => st.track.id === t.id).flatMap(st => st.items.filter(is).map(i => ({ i, st }))) })).filter(x => x.its.length), n = groups.reduce((a, x) => a + x.its.length, 0);
+    const head = S.tab === 'courses' ? [`${n} free courses`, `Full courses with lessons in order. Paid courses like these average ${money(CONFIG.PAID_AVG)} each. Here they cost nothing.`] : S.tab === 'videos' ? [`${n} free video lessons`, 'Talks and lessons you can watch in one sitting.'] : [`${n} guides, docs and templates`, 'Things to read, copy and reuse.'];
+    el.innerHTML = `<div class="pin">${tabs(S.tab)}<h2>${head[0]}</h2><p class="lead">${head[1]}</p>${S.tab === 'courses' ? haul() : ''}
+      <div class="chips" role="group" aria-label="Filter by track"><button class="chip${S.trk === 'all' ? ' on' : ''}" data-trk="all" aria-pressed="${S.trk === 'all'}">All</button>${groups.map(x => `<button class="chip${S.trk === x.t.id ? ' on' : ''}" data-trk="${x.t.id}" aria-pressed="${S.trk === x.t.id}">${esc(x.t.name)} ${x.its.length}</button>`).join('')}</div>
+      ${groups.filter(x => S.trk === 'all' || S.trk === x.t.id).map(x => `<h3 class="grp" style="--c:${x.t.color}">${icon(x.t.id)}${esc(x.t.name)}<span class="mono">${doneIn(x.its.map(y => y.i))}/${x.its.length}</span></h3><ul class="list">${x.its.map(y => row(y.i, tagFor(y.st))).join('')}</ul>`).join('')}</div>`;
     return;
   }
   if (!s) {
-    el.innerHTML = `<div class="pin intro"><p class="badge">Free for the community</p><h1>${TITLE('em')}</h1>
-      <p class="hook">Stop paying for courses. The good ones are already <em>free.</em></p>
-      <div class="rc"><div class="rcpt"><p class="rh"><span>${esc(CONFIG.SITE_NAME)}</span><span>No. 2027</span></p>
-        <dl><div><dt><b>${LESSONS}</b> courses and video lessons</dt><dd>$0.00</dd></div><div><dt><b>${HOURS}+</b> hours of video, counted</dt><dd>$0.00</dd></div><div><dt><b>${TOTAL - LESSONS}</b> guides, docs and templates</dt><dd>$0.00</dd></div><div><dt>Signup, email, card</dt><dd>none</dd></div></dl>
-        <p class="rt"><span>Total</span><span class="tot">$0.00<svg class="circ" viewBox="0 0 120 44" preserveAspectRatio="none" aria-hidden="true"><path d="M10,25 C5,11 38,3 68,4 C98,5 117,14 113,27 C109,39 72,42 42,40 C17,38 3,31 11,17"/></svg></span></p>
+    el.innerHTML = `<div class="pin intro">${tabs('start')}<h1>${TITLE('em')}</h1>
+      <p class="hook"><s>${money(VALUE)}</s> of courses. Yours for <em>$0.</em></p>
+      <div class="rc"><div class="rcpt${counted ? '' : ' first'}"><p class="rh"><span>${esc(CONFIG.SITE_NAME)}</span><span>No. 2027</span></p>
+        <dl><div><dt><b>${COURSES}</b> courses \u00D7 ${money(CONFIG.PAID_AVG)} avg.</dt><dd>${money(VALUE)}.00</dd></div><div><dt><b>${VIDEOS}</b> video lessons</dt><dd>on the house</dd></div><div><dt><b>${READS}</b> guides and templates</dt><dd>on the house</dd></div><div class="off"><dt>Community discount</dt><dd>\u2212${money(VALUE)}.00</dd></div></dl>
+        <p class="rt"><span>You pay</span><span class="tot"><span class="cnt">$0.00</span><svg class="circ" viewBox="0 0 120 44" preserveAspectRatio="none" aria-hidden="true"><path d="M10,25 C5,11 38,3 68,4 C98,5 117,14 113,27 C109,39 72,42 42,40 C17,38 3,31 11,17"/></svg></span></p>
         <p class="scrib" aria-hidden="true">yes, really.</p></div></div>
-      <div class="acts"><a class="btn primary" href="${shareURL()}" ${ext}>Share on X</a><a class="btn" href="${CONFIG.X_PROFILE}" ${ext}>Follow @${CONFIG.X_USERNAME}</a></div>
-      ${bar(S.done.size, TOTAL)}
+      <details class="how"><summary>How is ${money(VALUE)} worked out?</summary><p>${COURSES} full courses \u00D7 ${money(CONFIG.PAID_AVG)}, the average price of a paid online course in <a href="${CONFIG.PAID_SOURCE}" ${ext}>Podia\u2019s study of 132,009 course sales</a>. The ${VIDEOS} videos and ${READS} guides are not counted. It is an estimate of what similar paid courses cost, not a price these courses charge.</p></details>
+      <div class="acts"><button class="btn primary" data-go="courses">Grab the courses</button><a class="btn" href="${shareURL()}" ${ext}>Share on X</a></div>
+      <div class="pains"><p class="ph">What are you stuck on?</p><div class="pg">${GOALS.map(x => `<button class="pain" data-go="${x.id}"><b>${esc(x.pain)}</b><small>${esc(x.who)}</small></button>`).join('')}<button class="pain" data-go="jobs"><b>I want a remote job</b><small>Students, juniors</small></button><button class="pain" data-go="founders"><b>I want to meet founders</b><small>Designers, builders</small></button></div></div>
+      <p class="ph">Or learn a whole track</p>
       <div class="tracks">${TRACKS.map(t => { const it = all(t), d = doneIn(it); return `<button class="trk" data-go="${t.stops[0].id}" style="--c:${t.color}"><span class="em">${icon(t.id)}</span><span class="nm"><b>${esc(t.name)}</b><small>${esc(t.about)}</small></span><span class="mono">${d}/${it.length}</span><span class="bar"><i style="width:${(d / it.length) * 100}%"></i></span></button>`; }).join('')}</div>
-      <div class="me"><img src="${ahmad}" alt="" width="48" height="48"><p>${esc(CONFIG.NOTE)}</p><span class="sig" aria-hidden="true">${CONFIG.CREATOR_SHORT_NAME}</span></div>
-      <footer><p><strong>${CONFIG.ATTRIBUTION}</strong></p><p>Tick what you finish and your progress is saved in this browser. Collected by ${CONFIG.CREATOR_NAME}, ${CONFIG.LINKS_COLLECTED}. Every link goes to the original creator. Hours are counted only where a course states its own length, so the real total is higher.</p>
+      ${bar(S.done.size, TOTAL)}${claimed() ? haul() : ''}
+      <div class="show"><p><b>Building something?</b> Post it on X and tag @${CONFIG.X_USERNAME} so the rest of us can see it.</p><a class="btn" href="${showURL()}" ${ext}>Show my product</a></div>
+      <div class="me"><img src="${ahmad}" alt="" width="48" height="48"><p>${esc(CONFIG.NOTE)} <a href="${CONFIG.X_PROFILE}" ${ext}>Follow @${CONFIG.X_USERNAME}</a></p><span class="sig" aria-hidden="true">${CONFIG.CREATOR_SHORT_NAME}</span></div>
+      <footer><p><strong>${CONFIG.ATTRIBUTION}</strong></p><p>Tick what you finish and your progress is saved in this browser. Collected by ${CONFIG.CREATOR_NAME}, ${CONFIG.LINKS_COLLECTED}. Every link goes to the original creator.</p>
       <p class="links"><a href="${CONFIG.CALENDLY}" ${ext}>Work with me</a><a href="mailto:${CONFIG.EMAIL}">${CONFIG.EMAIL}</a></p></footer></div>`;
+    countdown();
     return;
   }
   const t = s.track, kinds = [...new Set(s.items.map(i => i[3]))], items = s.items.filter(i => S.filter === 'All' || i[3] === S.filter), d = doneIn(s.items), k = s.n - 1, full = d === s.items.length;
-  el.innerHTML = `<div class="pin" style="--c:${t.color}"><button class="txt" data-close>Back to all tracks</button>
+  el.innerHTML = `<div class="pin" style="--c:${t.color}">${tabs()}${back}
     <p class="eyebrow"><span class="pill">${esc(t.name)}</span><span class="mono">Skill ${s.n} of ${t.stops.length}</span></p>
     <h2>${esc(s.name)}</h2><p class="lead">${esc(s.about)}</p><p class="mono sum">${lessons(s.items)} courses and videos, ${s.items.length - lessons(s.items)} to read. All free.</p>${bar(d, s.items.length)}
     ${kinds.length > 1 ? `<div class="chips" role="group" aria-label="Filter by type">${['All', ...kinds].map(x => `<button class="chip${S.filter === x ? ' on' : ''}" data-kind="${x}" aria-pressed="${S.filter === x}">${x}</button>`).join('')}</div>` : ''}
-    <ul class="list">${items.map(i => row(i)).join('')}</ul>
+    <ul class="list">${items.map(i => row(i, '', 'start with this')).join('')}</ul>
     <button class="btn wide" data-all="${full ? 'off' : 'on'}">${full ? 'Clear this skill' : 'Mark all as learned'}</button>
     <nav class="steps">${k > 0 ? `<button class="btn" data-go="${t.stops[k - 1].id}"><small>Previous skill</small>${esc(t.stops[k - 1].name)}</button>` : '<span></span>'}${k < t.stops.length - 1 ? `<button class="btn" data-go="${t.stops[k + 1].id}"><small>Next skill</small>${esc(t.stops[k + 1].name)}</button>` : ''}</nav></div>`;
 }
@@ -151,24 +202,27 @@ function camera(instant = false) {
 /* ---------- keeping the map, the list and the panel in step ---------- */
 let painted = false;
 function paint() {
-  const sel = byId(S.stop);
-  document.querySelectorAll<SVGGElement>('.st').forEach(g => { const s = byId(g.dataset.id!)!, f = doneIn(s.items) / s.items.length; g.classList.toggle('on', s.id === S.stop);
+  const sel = byId(S.stop), goal = GOALS.find(x => x.id === S.goal);
+  svg().classList.toggle('goal', !!goal);
+  document.querySelectorAll<SVGGElement>('.st').forEach(g => { const s = byId(g.dataset.id!)!, f = doneIn(s.items) / s.items.length; g.classList.toggle('on', s.id === S.stop); g.classList.toggle('hl', !!goal && goal.skills.includes(s.id));
     if (f === 1 && !g.classList.contains('full') && painted) { g.classList.add('burst'); setTimeout(() => g.classList.remove('burst'), 1100); }   // a skill just got finished
     g.classList.toggle('full', f === 1); $<SVGCircleElement>('.ring', g).setAttribute('stroke-dashoffset', (100 * (1 - f)).toFixed(1)); });
   document.querySelectorAll<SVGGElement>('.tr').forEach(g => g.classList.toggle('off', !!sel && g.dataset.track !== sel.track.id));
   svg().classList.toggle('zoom', !!sel);
   document.querySelectorAll<HTMLElement>('.ms').forEach(b => { const s = byId(b.dataset.go!)!; $('.mono', b).textContent = `${doneIn(s.items)}/${s.items.length}`; });
   painted = true;
-  $('.crumb').innerHTML = sel ? `<button data-close>Map</button><i>/</i><button data-go="${sel.track.stops[0].id}">${esc(sel.track.name)}</button><i>/</i><span>${esc(sel.name)}</span>` : '';
+  $('.crumb').innerHTML = goal ? `<button data-go="start">Map</button><i>/</i><span>Fix this</span><i>/</i><span>${esc(goal.pain)}</span>` : sel ? `<button data-go="start">Map</button><i>/</i><button data-go="${sel.track.stops[0].id}">${esc(sel.track.name)}</button><i>/</i><span>${esc(sel.name)}</span>` : '';
 }
 function go(id: string | null, push = true) {
-  S.stop = byId(id) ? id : null; S.filter = 'All';
+  if (TABS.some(t => t[0] === id)) { S.tab = id!; S.trk = 'all'; }   // a tab, a problem or a skill: they all come through here
+  S.stop = byId(id) ? id : null; S.goal = GOALS.some(g => g.id === id) ? id : null; S.filter = 'All';
   if (S.q) { S.q = ''; $<HTMLInputElement>('.search input').value = ''; }
-  if (push) history.replaceState(null, '', S.stop ? '#' + S.stop : location.pathname + location.search);
+  const h = S.stop || S.goal || (S.tab === 'start' ? '' : S.tab);
+  if (push) history.replaceState(null, '', h ? '#' + h : location.pathname + location.search);
   if (S.stop) svg().classList.remove('fresh');
   panel(); paint(); camera(); $('.panel').scrollTop = 0; hideTip();
   const pin = $('.pin'); pin.classList.remove('enter'); void pin.offsetWidth; pin.classList.add('enter');
-  if (S.stop && matchMedia('(max-width: 900px)').matches) scrollTo(0, 0);
+  if ((S.stop || S.goal || S.tab !== 'start') && matchMedia('(max-width: 900px)').matches) scrollTo(0, 0);
 }
 
 /* ---------- page ---------- */
@@ -209,6 +263,7 @@ document.addEventListener('click', e => {
   if (t.closest('[data-close]')) return go(null);
   if (t.closest('[data-clear]')) { S.q = ''; $<HTMLInputElement>('.search input').value = ''; panel(); return; }
   const c = t.closest<HTMLElement>('[data-kind]'); if (c) { S.filter = c.dataset.kind as any; panel(); return; }
+  const k = t.closest<HTMLElement>('[data-trk]'); if (k) { S.trk = k.dataset.trk!; panel(); return; }
   const a = t.closest<HTMLElement>('[data-all]'), s = byId(S.stop);
   if (a && s) { s.items.forEach(i => a.dataset.all === 'on' ? S.done.add(i[1]) : S.done.delete(i[1])); save(); const top = $('.panel').scrollTop; panel(); paint(); $('.panel').scrollTop = top; }
 });
@@ -220,14 +275,15 @@ document.addEventListener('change', e => {
 });
 $<HTMLInputElement>('.search input').addEventListener('input', e => { S.q = (e.target as HTMLInputElement).value; panel(); });
 addEventListener('keydown', e => { if (e.key === '/' && !(e.target as Element).matches('input, textarea')) { e.preventDefault(); $<HTMLInputElement>('.search input').focus(); return; }
-  if (e.key === 'Escape') { if (S.q) { S.q = ''; $<HTMLInputElement>('.search input').value = ''; panel(); } else if (S.stop) go(null); } });
+  if (e.key === 'Escape') { if (S.q) { S.q = ''; $<HTMLInputElement>('.search input').value = ''; panel(); } else if (S.stop || S.goal) go(null); else if (S.tab !== 'start') go('start'); } });
 /* a pen stroke under the one word that matters, placed once the fonts have loaded */
-(document as any).fonts?.ready.then(() => { try { const h = $<SVGTextElement>('.title .h'), a = h.getStartPositionOfChar(7), b = h.getEndPositionOfChar(9), w = b.x - a.x; $('.swash').setAttribute('d', `M${(a.x - 4).toFixed(0)},${a.y + 15} q${(w * .3).toFixed(0)},-9 ${(w * .56).toFixed(0)},-4 t${(w * .5).toFixed(0)},-2 M${(a.x + w * .3).toFixed(0)},${a.y + 26} q${(w * .3).toFixed(0)},-6 ${(w * .6).toFixed(0)},-3`); } catch { /* the title is not drawn on phones */ } });
+const pen = () => { try { const h = $<SVGTextElement>('.title .h'), a = h.getStartPositionOfChar(7), b = h.getEndPositionOfChar(9), w = b.x - a.x; $('.swash').setAttribute('d', `M${(a.x - 4).toFixed(0)},${a.y + 15} q${(w * .3).toFixed(0)},-9 ${(w * .56).toFixed(0)},-4 t${(w * .5).toFixed(0)},-2 M${(a.x + w * .3).toFixed(0)},${a.y + 26} q${(w * .3).toFixed(0)},-6 ${(w * .6).toFixed(0)},-3`); const sb = $<SVGTextElement>('.title .sub'), p = sb.getStartPositionOfChar(0), e = sb.getEndPositionOfChar(money(VALUE).length - 1); $('.strike').setAttribute('d', `M${(p.x - 6).toFixed(0)},${p.y - 6} L${(e.x + 7).toFixed(0)},${e.y - 15} M${(p.x + 2).toFixed(0)},${p.y - 12} L${(e.x + 3).toFixed(0)},${e.y - 9}`); } catch { /* the title is not drawn on phones */ } };
+(document as any).fonts?.ready.then(pen);
 addEventListener('hashchange', () => go(location.hash.slice(1) || null, false));
 addEventListener('resize', () => camera(true));
 // Inside Claude's viewer a new version reloads the page: hand back the open skill and the search so nothing is lost.
 const hot = (window as any).claude?.hot;
 const boot = (d: any = {}) => { vb = view(); go(d.stop || location.hash.slice(1) || null, false); camera(true); if (d.q) { S.q = d.q; $<HTMLInputElement>('.search input').value = d.q; panel(); } };
-try { hot?.snapshot?.(() => ({ stop: S.stop, q: S.q })); } catch { /* not in the viewer */ }
+try { hot?.snapshot?.(() => ({ stop: S.stop || S.goal || (S.tab === 'start' ? null : S.tab), q: S.q })); } catch { /* not in the viewer */ }
 if (hot?.ready) hot.ready(boot); else boot(hot?.data ?? {});
-(window as any).__sm = { TRACKS, STOPS, TOTAL, LESSONS, HOURS, state: S };
+(window as any).__sm = { TRACKS, STOPS, GOALS, TOTAL, LESSONS, HOURS, COURSES, VIDEOS, VALUE, pen, state: S };

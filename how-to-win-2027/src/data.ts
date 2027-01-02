@@ -1,8 +1,8 @@
 /** The whole map. Add a resource by adding one row:
- *  [title, url, source, type, one line on why it is worth opening, length if the source states one, true for a top pick].
+ *  [title, url, source, type, one line on why it is worth opening, length if the source states one, true for a top pick, the price it used to sell for if it was once paid].
  *  Counts on the site are computed from this file, never typed by hand. Stops are listed from the first skill to learn to the last. */
 export type Kind = 'Course' | 'Video' | 'Guide' | 'Docs' | 'Article' | 'Template' | 'Cloneable' | 'Examples';
-export type Row = [title: string, url: string, source: string, kind: Kind, note: string, length?: string, top?: boolean];
+export type Row = [title: string, url: string, source: string, kind: Kind, note: string, length?: string, top?: boolean, was?: number];
 export interface Stop { id: string; name: string; short: string; about: string; x: number; y: number; items: Row[] }
 export interface Track { id: string; name: string; color: string; cx: number; about: string; stops: Stop[] }
 
@@ -90,7 +90,7 @@ export const TRACKS: Track[] = [
     ] },
     { id: 'content-marketing', name: 'Content marketing', short: 'Content', about: 'Teach what you know in public and let the right people come to you.', x: 524, y: 584, items: [
       ['Content Marketing Certification', 'https://academy.hubspot.com/courses/content-marketing', 'HubSpot Academy', 'Course', 'Free certification, from strategy to a long term content plan.', '8 hr 23 min, 54 videos', true],
-      ['Blogging for Business', 'https://ahrefs.com/academy/blogging-for-business', 'Ahrefs Academy', 'Course', 'How to grow a blog and turn readers into customers.', '4 hr 56 min, 40 lessons'],
+      ['Blogging for Business', 'https://ahrefs.com/academy/blogging-for-business', 'Ahrefs Academy', 'Course', 'How to grow a blog and turn readers into customers.', '4 hr 56 min, 40 lessons', false, 799],
       ['Video Marketing Course', 'https://ahrefs.com/academy/video-marketing-course', 'Ahrefs Academy', 'Course', 'Using YouTube to attract and convert an audience.'],
       ['Digital Marketing Course', 'https://ahrefs.com/academy/digital-marketing-course', 'Ahrefs Academy', 'Course', 'The fundamentals of online marketing in one free course.'],
       ['Content Marketing for Startups: A Beginner’s Guide', 'https://ahrefs.com/blog/content-marketing-for-startups', 'Ahrefs', 'Guide', 'A two part approach to content when you are starting out.'],

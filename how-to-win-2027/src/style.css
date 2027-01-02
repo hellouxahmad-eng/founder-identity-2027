@@ -66,7 +66,14 @@ main::after{content:"";position:absolute;inset:0;z-index:7;pointer-events:none;o
 .flag .pen{fill:var(--gold);stroke:none;transform-box:fill-box;transform-origin:left center;animation:wave 2.6s ease-in-out infinite}
 .title{transition:opacity .35s}
 .title .h{font:800 80px/1 var(--disp);letter-spacing:-.035em;fill:var(--ink)}
-.title .sub{font:400 24px var(--sans);fill:#C6D5EC}
+.title .sub{font:500 30px var(--sans);fill:#E4EDFB}
+.was2{fill:#9FB2D3}
+.now{font:italic 400 44px var(--serif);fill:var(--gold)}
+.strike{fill:none;stroke:var(--gold);stroke-width:3.2;stroke-linecap:round;opacity:0;animation:fade .4s ease 1.3s forwards}
+.map.goal .st{transition:opacity .35s}
+.map.goal .st:not(.hl){opacity:.18!important}
+.map.goal .st.hl .halo{opacity:1}
+.map.goal .cl,.map.goal .flow,.map.goal .trail{opacity:.1!important}
 .title .it{font:italic 400 102px var(--serif);letter-spacing:-.01em;fill:var(--gold)}
 .swash{fill:none;stroke:var(--gold);stroke-width:3.2;stroke-linecap:round;filter:url(#rough);opacity:0;animation:fade .5s ease .9s forwards}
 .deco{transition:opacity .35s;opacity:0;animation:fade .7s ease 1.1s forwards}
@@ -142,6 +149,8 @@ main::after{content:"";position:absolute;inset:0;z-index:7;pointer-events:none;o
 .lead{color:#CEDBF0;font-size:17px;line-height:1.5;text-wrap:pretty}
 .intro .lead{font-size:18px;color:var(--ink)}
 .hook{font:800 31px/1.06 var(--disp);letter-spacing:-.028em;text-wrap:balance}
+.hook s{position:relative;text-decoration:none;color:#A9BBD8;white-space:nowrap}
+.hook s::after{content:"";position:absolute;left:-3%;right:-3%;top:48%;height:3.5px;border-radius:3px;background:var(--gold);transform:rotate(-6deg)}
 .hook em,.panel h1 em{font:italic 400 1.2em/1 var(--serif);letter-spacing:0;color:var(--gold)}
 .sum{line-height:1.4}
 /* the receipt: paper on glass, with a pen mark */
@@ -156,7 +165,7 @@ main::after{content:"";position:absolute;inset:0;z-index:7;pointer-events:none;o
 .tot{position:relative}
 .circ{position:absolute;left:-15px;top:-11px;width:calc(100% + 28px);height:calc(100% + 21px);overflow:visible}
 .circ path{fill:none;stroke:#2450E6;stroke-width:2.2;stroke-linecap:round;vector-effect:non-scaling-stroke}
-.scrib{position:absolute;left:86px;bottom:17px;font:400 22px/1 var(--hand);color:#2450E6;transform:rotate(-5deg)}
+.scrib{position:absolute;left:118px;bottom:17px;font:400 22px/1 var(--hand);color:#2450E6;transform:rotate(-5deg)}
 .me{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:start;padding:15px 16px 12px;border:1px dashed var(--line2);border-radius:18px}
 .me img{width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.8);grid-row:span 2;transform:rotate(-4deg)}
 .me p{font-size:14.5px;line-height:1.45;color:#CEDBF0}
@@ -246,3 +255,41 @@ main::after{content:"";position:absolute;inset:0;z-index:7;pointer-events:none;o
 }
 @media (max-width:1180px) and (min-width:901px){.panel{width:390px}.pin{padding:22px 20px 26px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}.sky .tw,.shoot,.flow,.moon,.moon .mh,.mist,.flag .pen,.st .flare,.fresh .st.first .halo{animation:none}.st .flare{opacity:.5}}
+
+/* tabs, the estimate, problems to fix */
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:4px;border:1px solid var(--line);border-radius:16px;background:rgba(3,9,24,.5)}
+.tab{display:flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:0 6px;border-radius:12px;font:600 14px/1 var(--sans);color:var(--mut);white-space:nowrap;transition:background .15s,color .15s}
+.tab i{font:500 11px/1 var(--mono);font-style:normal;opacity:.75}
+.tab:hover{color:var(--ink);background:rgba(150,195,255,.1)}
+.tab.on{background:var(--ink);color:#04101F}
+.rcpt .off{color:#2450E6}
+.rcpt dd{white-space:nowrap}
+.cnt{font-variant-numeric:tabular-nums}
+.rcpt.first .circ{opacity:0;animation:fade .35s ease 2.3s forwards}
+.rcpt.first .scrib{opacity:0;animation:fade .4s ease 2.6s forwards}
+.how{font-size:13.5px;color:var(--mut);margin-top:-4px}
+.how summary{cursor:pointer;width:fit-content;text-decoration:underline;text-underline-offset:3px}
+.how summary:hover{color:var(--ink)}
+.how p{margin-top:8px;line-height:1.5}
+.how a,.me a{color:var(--ink);text-underline-offset:3px}
+.pains{display:grid;gap:10px}
+.ph{font:700 19px/1.2 var(--disp);letter-spacing:-.01em;margin-top:6px}
+.pg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pain{display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-height:74px;padding:12px 13px;border:1px solid var(--line);border-radius:14px;background:var(--glass);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);transition:border-color .15s,background .15s,transform .15s}
+.pain b{font:700 15.5px/1.2 var(--sans);text-wrap:balance}
+.pain small{font:500 11px/1.2 var(--mono);color:var(--mut)}
+.pain:hover{border-color:var(--gold);background:rgba(255,207,112,.08);transform:translateY(-1px)}
+.haul{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--mut)}
+.haul b{font:italic 400 30px/1 var(--serif);color:var(--gold)}
+.grp{display:flex;align-items:center;gap:10px;margin-top:8px;font:700 18px/1 var(--disp)}
+.grp .ico{width:22px;height:22px;fill:var(--c)}
+.grp .mono{margin-left:auto;color:var(--mut);font-weight:500}
+.res a.go{margin-left:auto;font:600 12.5px/1 var(--sans);padding:8px 12px;border-radius:999px;border:1px solid var(--line2);background:rgba(150,195,255,.1);color:var(--ink);text-decoration:none;white-space:nowrap;transition:background .15s,color .15s}
+.res:hover a.go,.res a.go:hover{background:var(--ink);color:#04101F;border-color:var(--ink);text-decoration:none}
+.res .was{color:var(--gold);font-size:13.5px}
+.res.plain{grid-template-columns:1fr}
+.show{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 16px;border:1px solid var(--line);border-radius:18px;background:var(--glass)}
+.show p{flex:1 1 180px;font-size:14.5px;line-height:1.4;color:#CEDBF0}
+.show b{color:var(--ink)}
+.more{font-size:14px;color:var(--mut)}
+@media (max-width:900px){.tab{min-height:44px;font-size:13.5px}.title .sub{font-size:24px}}

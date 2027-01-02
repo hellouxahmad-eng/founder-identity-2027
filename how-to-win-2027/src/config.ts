@@ -12,6 +12,9 @@ export const CONFIG = {
   EMAIL: 'hellouxahmad@gmail.com',
   ATTRIBUTION: 'Made with Love by Ahmad.',
   LINKS_COLLECTED: 'January 2027',
+  /** The dollar figure on the site is: number of full courses x this. It is the average price of a paid online course in Podia's study of 132,009 course sales. Change both lines together if you use another source. */
+  PAID_AVG: 137,
+  PAID_SOURCE: 'https://podia.com/articles/how-much-should-you-charge-for-your-online-course',
   /** The short note beside your photo. It is written in your voice, so change it to your own words. */
   NOTE: 'Free courses for designers and founders, collected in one place so you do not have to hunt for them. Start at the bottom star of a track and work your way up.',
 };
